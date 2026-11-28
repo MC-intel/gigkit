@@ -1,0 +1,4 @@
+{
+  "title": "Python command line script",
+  "test": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"]
+}
