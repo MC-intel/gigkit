@@ -5,6 +5,31 @@ Why: gigs are listed on Fiverr, Upwork and Contra, but nothing covers the step a
 arrives. gigkit scaffolds the work, checks it for leaks and failures, and builds the zip the buyer
 gets. It never sends anything: the owner approves and sends.
 
+## Usage
+Run from the repo root with `python3 -m gigkit`, or from anywhere with `bin/gigkit`.
+
+    bin/gigkit templates                 # id and title of each template
+    bin/gigkit new blank my-first-order  # create a workspace, print its path
+    bin/gigkit list                      # name, template, status, created (tab separated)
+
+Workspaces live in `$GIGKIT_HOME` (default `~/Documents/gigs`):
+
+    my-first-order/
+      order.json   # template, name, created (UTC), status (starts as "new")
+      work/        # what you build for the buyer
+      samples/     # reference material, such as the buyer's input files
+
+Names are 1-64 characters from letters, digits, `.`, `_` and `-`, starting with a letter or
+digit. `new` never overwrites anything that already exists. Errors exit non-zero.
+
+## Adding a template
+Create `gigkit/templates/<id>/template.json` (the id follows the same rules as names):
+
+    {"title": "Blank workspace", "test": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"]}
+
+`test` is the test command as a list of arguments. Anything in `gigkit/templates/<id>/files/`
+is copied into a new workspace's `work/`.
+
 ## Rules for contributors
 - Python 3.12, standard library only. Tests: `python3 -m unittest discover -s tests -v`.
 - No network calls. No real personal data, buyer names or account details in the repo.
