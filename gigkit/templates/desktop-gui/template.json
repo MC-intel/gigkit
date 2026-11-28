@@ -1,0 +1,4 @@
+{
+  "title": "Desktop window (tkinter) for a script",
+  "test": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"]
+}
