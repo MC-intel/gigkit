@@ -22,6 +22,17 @@ Workspaces live in `$GIGKIT_HOME` (default `~/Documents/gigs`):
 Names are 1-64 characters from letters, digits, `.`, `_` and `-`, starting with a letter or
 digit. `new` never overwrites anything that already exists. Errors exit non-zero.
 
+## Templates
+- `blank`: empty workspace.
+- `python-script`: command line script (`main.py`, argparse) that summarizes a text file.
+- `csv-automation`: `merge_csv.py` merges and cleans CSV files and writes a summary report.
+
+`python-script` and `csv-automation` are runnable as generated: each puts the script, synthetic
+sample input, unittest tests and a buyer-facing `README.md` (Windows, Mac and Linux) in `work/`.
+Adapt them to the order, including that README. Run their tests from inside `work/`:
+
+    python3 -m unittest discover -s tests -v
+
 ## Adding a template
 Create `gigkit/templates/<id>/template.json` (the id follows the same rules as names):
 
