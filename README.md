@@ -27,11 +27,21 @@ digit. `new` never overwrites anything that already exists. Errors exit non-zero
 - `python-script`: command line script (`main.py`, argparse) that summarizes a text file.
 - `csv-automation`: `merge_csv.py` merges and cleans CSV files and writes a summary report.
 
-`python-script` and `csv-automation` are runnable as generated: each puts the script, synthetic
-sample input, unittest tests and a buyer-facing `README.md` (Windows, Mac and Linux) in `work/`.
-Adapt them to the order, including that README. Run their tests from inside `work/`:
+- `desktop-gui`: tkinter window (`app.py`) that runs the buyer's script (`script.py`) on a chosen
+  file. The run logic is in `runner.py`, so tests need neither tkinter nor a display.
+- `landing-page`: responsive, accessible static page (HTML and CSS) with no external requests. Its
+  test checks structure, local links and assets, and that nothing is loaded from elsewhere.
+
+Every template except `blank` works as generated and puts its code, unittest tests and a
+buyer-facing `README.md` (Windows, Mac and Linux) in `work/`; the script templates also include
+synthetic sample input. Adapt them to the order, including that README. Run their tests from
+inside `work/`:
 
     python3 -m unittest discover -s tests -v
+
+The `desktop-gui` tests use stand-in widgets, so open the window on a machine with tkinter and
+look at it before delivering. Likewise view a landing page in a browser: its tests do not judge
+looks or colour contrast.
 
 ## Adding a template
 Create `gigkit/templates/<id>/template.json` (the id follows the same rules as names):

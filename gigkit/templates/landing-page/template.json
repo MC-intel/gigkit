@@ -1,0 +1,4 @@
+{
+  "title": "Static landing page (HTML and CSS)",
+  "test": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"]
+}
