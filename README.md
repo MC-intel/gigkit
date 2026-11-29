@@ -11,6 +11,7 @@ Run from the repo root with `python3 -m gigkit`, or from anywhere with `bin/gigk
     bin/gigkit templates                 # id and title of each template
     bin/gigkit new blank my-first-order  # create a workspace, print its path
     bin/gigkit list                      # name, template, status, created (tab separated)
+    bin/gigkit check my-first-order      # pre-delivery gate
 
 Workspaces live in `$GIGKIT_HOME` (default `~/Documents/gigs`):
 
@@ -21,6 +22,27 @@ Workspaces live in `$GIGKIT_HOME` (default `~/Documents/gigs`):
 
 Names are 1-64 characters from letters, digits, `.`, `_` and `-`, starting with a letter or
 digit. `new` never overwrites anything that already exists. Errors exit non-zero.
+
+## Check before delivery
+`gigkit check <name>` exits 0 only when `work/` is clean. Otherwise it exits 1 and lists every
+problem, with `file:line` where there is one:
+
+- the template's test command fails, runs longer than 10 minutes, or runs no tests (none found
+  or all skipped; the command must print unittest's `Ran N tests` line);
+- `work/README.md` is missing or empty;
+- `TODO`, `FIXME` or placeholder text remains, including the `landing-page` sample copy;
+- something looks like a credential, such as private keys, common API keys and tokens, passwords in URLs,
+  or a password, secret, token or key assigned a literal value;
+- a home folder path (`/home/...`, `/Users/...`, `C:\Users\...`) or a `.env` file is present
+  (`.env.example`, `.env.sample` and `.env.template` are allowed, and their contents checked);
+- `work/` holds a symbolic link, `.git` data or a special file.
+
+The report never quotes file contents or test output. The tests run your workspace's code, so
+only check work you trust. Only `work/` is checked (not `samples/`); `.pyc` files are ignored.
+The checks are patterns: they can miss things, do not look inside archives or compressed
+documents (zip, xlsx, docx, PDF) and do not replace reading the delivery. A new `blank`
+workspace fails until you add a README and tests; a new `landing-page` fails until you replace
+its sample text.
 
 ## Templates
 - `blank`: empty workspace.

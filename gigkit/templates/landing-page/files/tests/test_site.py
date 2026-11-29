@@ -190,7 +190,7 @@ class CheckerTests(unittest.TestCase):
     def test_accepts_local_and_followed_links(self):
         self.assertEqual(self.check(
             '<a href="index.html">a</a><a href="https://example.com">b</a>'
-            '<a href="mailto:hello@example.com">c</a><h2 id="x">d</h2><a href="#x">e</a>',
+            '<a href="mailto:someone@example.org">c</a><h2 id="x">d</h2><a href="#x">e</a>',
             "/* url(https://example.com/old.png) */"), [])
 
     def test_reports_bad_pages(self):

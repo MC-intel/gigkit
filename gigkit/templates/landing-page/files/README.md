@@ -7,8 +7,7 @@ JavaScript and loads nothing from other websites.
 Unzip the delivery and double-click `index.html`. This works on Windows, Mac and Linux.
 
 ## Change it
-- Text: edit `index.html` in any plain text editor. Replace every placeholder, including
-  `Example Studio`, `hello@example.com`, the title and the description.
+- Text: edit `index.html` in any plain text editor, including the title and the description.
 - Colours: the names at the top of `styles.css` (once for light, once for dark).
 - Pictures: put files in `assets/`, update `src`, `width`, `height` and the `alt` description.
 
