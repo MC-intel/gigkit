@@ -3,12 +3,23 @@
 import argparse
 import sys
 
-from gigkit import templates, workspace
+from gigkit import check, templates, workspace
 from gigkit.errors import GigkitError
 
 
 def _new(args):
     print(workspace.create(args.template, args.name))
+    return 0
+
+
+def _check(args):
+    findings, tests_run = check.check(args.name)
+    for finding in findings:
+        print(finding)
+    if findings:
+        print(f"{args.name}: not ready, {len(findings)} problem(s)")
+        return 1
+    print(f"{args.name}: clean, {tests_run} test(s) passed")
     return 0
 
 
@@ -38,6 +49,10 @@ def build_parser():
     new.add_argument("template", help="template id (see 'templates')")
     new.add_argument("name", help="workspace folder name")
     new.set_defaults(run=_new)
+
+    gate = commands.add_parser("check", help="pre-delivery check of a workspace")
+    gate.add_argument("name", help="workspace folder name")
+    gate.set_defaults(run=_check)
 
     commands.add_parser("list", help="list order workspaces").set_defaults(run=_list)
     commands.add_parser("templates", help="list templates").set_defaults(run=_templates)
