@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from gigkit import check, deliver, quote, templates, workspace
+from gigkit import check, deliver, demo, quote, templates, workspace
 from gigkit.errors import GigkitError
 
 
@@ -36,6 +36,17 @@ def _deliver(args):
     print(result.zip_path)
     print(result.message_path)
     print("Nothing was sent. Review the zip and the message before you send them.")
+    return 0
+
+
+def _demo(args):
+    ok, paths = demo.demo(args.out)
+    for path in paths:
+        print(path)
+    if not ok:
+        print("gigkit: error: part of the demo failed; see the report",
+              file=sys.stderr)
+        return 1
     return 0
 
 
@@ -98,6 +109,12 @@ def build_parser():
     offer.add_argument("--packages", metavar="FILE", default=quote.PACKAGES_FILE,
                        help="use this package data instead of the built-in file")
     offer.set_defaults(run=_quote)
+
+    show = commands.add_parser(
+        "demo", help="run everything on made-up data and write a report")
+    show.add_argument("--out", metavar="DIR", required=True,
+                      help="folder for index.html and transcript.txt")
+    show.set_defaults(run=_demo)
 
     commands.add_parser("list", help="list order workspaces").set_defaults(run=_list)
     commands.add_parser("templates", help="list templates").set_defaults(run=_templates)
