@@ -11,6 +11,14 @@ Unzip the delivery and double-click `index.html`. This works on Windows, Mac and
 - Colours: the names at the top of `styles.css` (once for light, once for dark).
 - Pictures: put files in `assets/`, update `src`, `width`, `height` and the `alt` description.
 
+## Contact form
+The form works without a server: pressing "Send message" opens the visitor's own email program
+with the message filled in. Change the address in `action="mailto:..."` in `index.html`.
+
+Visitors without an email program set up cannot send this way. To receive messages directly,
+sign up with a form service and replace the `action` with the `https://` address it gives you,
+then remove `enctype="text/plain"`.
+
 ## Publish it
 Upload `index.html`, `styles.css` and the `assets` folder to your web host, keeping the same
 layout. `README.md` and `tests` do not need to be uploaded.

@@ -59,6 +59,16 @@
     <section class="wrap" id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title">Contact</h2>
       <p>Email <a href="mailto:hello@example.com">hello@example.com</a>.</p>
+      <!-- The form opens the visitor's email program. See README.md to use a form service instead. -->
+      <form class="contact-form" action="mailto:hello@example.com" method="post" enctype="text/plain">
+        <label for="contact-name">Name</label>
+        <input id="contact-name" name="name" autocomplete="name" required>
+        <label for="contact-email">Email</label>
+        <input id="contact-email" name="email" type="email" autocomplete="email" required>
+        <label for="contact-message">Message</label>
+        <textarea id="contact-message" name="message" rows="5" required></textarea>
+        <button class="button" type="submit">Send message</button>
+      </form>
     </section>
   </main>
 
