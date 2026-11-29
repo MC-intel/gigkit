@@ -1,0 +1,101 @@
+{
+  "script": {
+    "title": "Python command line script",
+    "questions": [
+      "What should the script do, step by step?",
+      "Can you share an example input and the output you expect from it? Please remove any private data.",
+      "Which operating system and Python version will you run it on?",
+      "How often will you run it, and how large is the input?"
+    ],
+    "tiers": {
+      "basic": {"price": 15, "days": 2, "revisions": 1, "scope": [
+        "One script for a single, clearly defined task",
+        "A README with run instructions"
+      ]},
+      "standard": {"price": 45, "days": 4, "revisions": 2, "scope": [
+        "A script for up to three related steps, with command line options",
+        "Clear error messages for bad input",
+        "Tests and a README with run instructions"
+      ]},
+      "premium": {"price": 100, "days": 7, "revisions": 3, "scope": [
+        "A multi-step tool with command line options and a settings file",
+        "Clear error messages and a log of each run",
+        "Tests, a README and instructions for scheduling it"
+      ]}
+    }
+  },
+  "csv-automation": {
+    "title": "CSV merge, cleanup and summary report",
+    "questions": [
+      "Can you share sample CSV files with any private data removed?",
+      "Which columns matter, and how should duplicates and empty values be handled?",
+      "What should the output file and the summary report contain?",
+      "How many files and rows do you expect each time?"
+    ],
+    "tiers": {
+      "basic": {"price": 30, "days": 2, "revisions": 1, "scope": [
+        "Merge CSV files that share the same columns",
+        "Remove exact duplicate rows",
+        "A README with run instructions"
+      ]},
+      "standard": {"price": 75, "days": 4, "revisions": 2, "scope": [
+        "Merge CSV files and apply your cleanup rules",
+        "A summary report with counts and totals",
+        "Tests and a README with run instructions"
+      ]},
+      "premium": {"price": 150, "days": 7, "revisions": 3, "scope": [
+        "Merge CSV files with differing column names, using a mapping you approve",
+        "Your cleanup and validation rules, with rejected rows listed separately",
+        "A summary report, tests, a README and instructions for scheduling it"
+      ]}
+    }
+  },
+  "desktop-gui": {
+    "title": "Desktop window for a script",
+    "questions": [
+      "What should the window do, and is there an existing script for it?",
+      "What does the user choose or type, and what should they see afterwards?",
+      "Which operating system and Python version will it run on?",
+      "Can you share an example input with any private data removed?"
+    ],
+    "tiers": {
+      "basic": {"price": 25, "days": 3, "revisions": 1, "scope": [
+        "One window that runs one existing script on a chosen file",
+        "A README with run instructions"
+      ]},
+      "standard": {"price": 60, "days": 5, "revisions": 2, "scope": [
+        "One window with a file picker and a few input fields",
+        "Progress and error messages shown in the window",
+        "Tests for the run logic and a README"
+      ]},
+      "premium": {"price": 125, "days": 8, "revisions": 3, "scope": [
+        "A window for a multi-step task, with input checks and saved settings",
+        "Progress and error messages, and a log of each run",
+        "Tests for the run logic and a README"
+      ]}
+    }
+  },
+  "landing-page": {
+    "title": "Static landing page",
+    "questions": [
+      "What is the page for, and what should a visitor do on it?",
+      "Do you have the text, logo and images, and the right to use them?",
+      "Are there colours, fonts or example pages you like?",
+      "Where will the page be hosted?"
+    ],
+    "tiers": {
+      "basic": {"price": 80, "days": 3, "revisions": 1, "scope": [
+        "A one-section responsive page in HTML and CSS using your text and images"
+      ]},
+      "standard": {"price": 150, "days": 5, "revisions": 2, "scope": [
+        "A responsive page with up to four sections using your text and images",
+        "Accessible headings, labels and image descriptions"
+      ]},
+      "premium": {"price": 200, "days": 7, "revisions": 3, "scope": [
+        "A responsive page with up to seven sections using your text and images",
+        "Accessible headings, labels and image descriptions",
+        "Page title, search description and social preview tags"
+      ]}
+    }
+  }
+}

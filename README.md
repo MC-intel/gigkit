@@ -2,12 +2,13 @@
 Turn a freelance order into a tested, checked, packaged delivery.
 
 Why: gigs are listed on Fiverr, Upwork and Contra, but nothing covers the step after an order
-arrives. gigkit scaffolds the work, checks it for leaks and failures, and builds the zip the buyer
-gets. It never sends anything: the owner approves and sends.
+arrives. gigkit drafts the scope and price reply, scaffolds the work, checks it for leaks and
+failures, and builds the zip the buyer gets. It never sends anything: the owner approves and sends.
 
 ## Usage
 Run from the repo root with `python3 -m gigkit`, or from anywhere with `bin/gigkit`.
 
+    bin/gigkit quote script              # draft a scope and price reply
     bin/gigkit templates                 # id and title of each template
     bin/gigkit new blank my-first-order  # create a workspace, print its path
     bin/gigkit list                      # name, template, status, created (tab separated)
@@ -24,6 +25,38 @@ Workspaces live in `$GIGKIT_HOME` (default `~/Documents/gigs`):
 
 Names are 1-64 characters from letters, digits, `.`, `_` and `-`, starting with a letter or
 digit. `new` never overwrites anything that already exists. Errors exit non-zero.
+
+## Quote
+    bin/gigkit quote <package-id> [--tier basic|standard|premium] [--fee 0.20] [--packages FILE]
+
+Prints a reply draft to a buyer: scope, price, delivery days, revisions and questions to ask.
+The tier defaults to `basic`. Review and edit the draft before you send it yourself.
+
+After the draft it shows your net after the platform fee, marked "Owner only". That part goes to
+stderr, so `bin/gigkit quote script > reply.txt` saves only the buyer text. `--fee` is a fraction
+from 0 up to (not including) 1, with at most 4 decimals; check your platform's current fee. The
+net is `price x (1 - fee)`, rounded half up to the cent.
+
+Package ids and starting prices in USD (basic / standard / premium):
+
+| id | prices |
+|---|---|
+| `script` | 15 / 45 / 100 |
+| `csv-automation` | 30 / 75 / 150 |
+| `desktop-gui` | 25 / 60 / 125 |
+| `landing-page` | 80 / 150 / 200 |
+
+These prices, days, revisions and scopes are editable placeholders, not published listings. Edit
+`gigkit/packages.json`, or pass `--packages FILE`, which replaces the built-in file (it is not
+merged). The file maps each id to its data. Every package needs all three tiers, and each text is
+one line:
+
+    {"my-package": {"title": "...", "questions": ["..."], "tiers": {
+      "basic":    {"price": 10, "days": 2, "revisions": 1, "scope": ["..."]},
+      "standard": {"price": 20, "days": 3, "revisions": 2, "scope": ["..."]},
+      "premium":  {"price": 30, "days": 5, "revisions": 3, "scope": ["..."]}}}}
+
+Package ids are not template ids: for a `script` order, use the `python-script` template.
 
 ## Check before delivery
 `gigkit check <name>` exits 0 only when `work/` is clean. Otherwise it exits 1 and lists every

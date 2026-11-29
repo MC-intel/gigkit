@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from gigkit import check, deliver, templates, workspace
+from gigkit import check, deliver, quote, templates, workspace
 from gigkit.errors import GigkitError
 
 
@@ -49,6 +49,18 @@ def _list(args):
     return 0
 
 
+def _quote(args):
+    result = quote.quote(args.package, args.tier, args.fee, args.packages)
+    print(result.reply, end="", flush=True)
+    # stderr, so that redirecting the reply to a file leaves this out.
+    print(f"\n--- Owner only, do not send ---\n"
+          f"Price {quote.money(result.price)}, platform fee "
+          f"{(result.fee * 100).normalize():f}%, your net ${result.net:.2f}\n"
+          "Nothing was sent. Prices are placeholders: check them before you reply.",
+          file=sys.stderr)
+    return 0
+
+
 def _templates(args):
     for template in templates.discover().values():
         print(f"{template.id}\t{template.title}")
@@ -74,6 +86,18 @@ def build_parser():
         "deliver", help="check, then build the buyer zip and a draft message")
     pack.add_argument("name", help="workspace folder name")
     pack.set_defaults(run=_deliver)
+
+    offer = commands.add_parser(
+        "quote", help="draft a scope and price reply to a buyer")
+    offer.add_argument("package", metavar="package-id",
+                       help="such as script or landing-page")
+    offer.add_argument("--tier", choices=quote.TIERS, default=quote.DEFAULT_TIER,
+                       help="default: %(default)s")
+    offer.add_argument("--fee", default=quote.DEFAULT_FEE,
+                       help="platform fee as a fraction (default: %(default)s)")
+    offer.add_argument("--packages", metavar="FILE", default=quote.PACKAGES_FILE,
+                       help="use this package data instead of the built-in file")
+    offer.set_defaults(run=_quote)
 
     commands.add_parser("list", help="list order workspaces").set_defaults(run=_list)
     commands.add_parser("templates", help="list templates").set_defaults(run=_templates)
