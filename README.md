@@ -12,6 +12,7 @@ Run from the repo root with `python3 -m gigkit`, or from anywhere with `bin/gigk
     bin/gigkit new blank my-first-order  # create a workspace, print its path
     bin/gigkit list                      # name, template, status, created (tab separated)
     bin/gigkit check my-first-order      # pre-delivery gate
+    bin/gigkit deliver my-first-order    # check, then build the buyer zip
 
 Workspaces live in `$GIGKIT_HOME` (default `~/Documents/gigs`):
 
@@ -19,6 +20,7 @@ Workspaces live in `$GIGKIT_HOME` (default `~/Documents/gigs`):
       order.json   # template, name, created (UTC), status (starts as "new")
       work/        # what you build for the buyer
       samples/     # reference material, such as the buyer's input files
+      dist/        # made by "deliver": versioned zips and draft messages
 
 Names are 1-64 characters from letters, digits, `.`, `_` and `-`, starting with a letter or
 digit. `new` never overwrites anything that already exists. Errors exit non-zero.
@@ -43,6 +45,25 @@ The checks are patterns: they can miss things, do not look inside archives or co
 documents (zip, xlsx, docx, PDF) and do not replace reading the delivery. A new `blank`
 workspace fails until you add a README and tests; a new `landing-page` fails until you replace
 its sample text.
+
+## Deliver
+`gigkit deliver <name>` runs `check` first. If check finds anything, it prints the same report,
+exits 1 and builds nothing. Otherwise it writes two files to the workspace's `dist/`:
+
+- `<name>-vN.zip`: the files in `work/`, plus a `MANIFEST` of their SHA-256 sums (after unzipping,
+  `sha256sum -c MANIFEST` verifies them on Linux);
+- `<name>-vN-message.md`: a short delivery note draft. Review and edit it, and delete the comment
+  on its first line, before you send it.
+
+The zip never holds the workspace's `samples/` or anything outside `work/`. From inside `work/` it
+also leaves out folders named `samples` or `__pycache__`, `.pyc` and `.pyo` files, and hidden files
+and folders (including `.env.example`). Each one is printed as `left out: ...`; if the buyer needs
+it, rename it. Symbolic links are refused by `check` and never followed. A file or folder called
+`MANIFEST` (any case) at the top of `work/`, or a file name with a backslash or unprintable
+characters, stops the delivery.
+
+N is one more than the highest version already in `dist/`, so an earlier version is never
+overwritten. gigkit never sends anything.
 
 ## Templates
 - `blank`: empty workspace.

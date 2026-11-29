@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from gigkit import check, templates, workspace
+from gigkit import check, deliver, templates, workspace
 from gigkit.errors import GigkitError
 
 
@@ -12,14 +12,30 @@ def _new(args):
     return 0
 
 
-def _check(args):
-    findings, tests_run = check.check(args.name)
+def _refuse(name, findings):
     for finding in findings:
         print(finding)
+    print(f"{name}: not ready, {len(findings)} problem(s)")
+    return 1
+
+
+def _check(args):
+    findings, tests_run = check.check(args.name)
     if findings:
-        print(f"{args.name}: not ready, {len(findings)} problem(s)")
-        return 1
+        return _refuse(args.name, findings)
     print(f"{args.name}: clean, {tests_run} test(s) passed")
+    return 0
+
+
+def _deliver(args):
+    result = deliver.deliver(args.name)
+    if result.findings:
+        return _refuse(args.name, result.findings)
+    for path in result.left_out:
+        print(f"left out: work/{path if path.isprintable() else ascii(path)}")
+    print(result.zip_path)
+    print(result.message_path)
+    print("Nothing was sent. Review the zip and the message before you send them.")
     return 0
 
 
@@ -53,6 +69,11 @@ def build_parser():
     gate = commands.add_parser("check", help="pre-delivery check of a workspace")
     gate.add_argument("name", help="workspace folder name")
     gate.set_defaults(run=_check)
+
+    pack = commands.add_parser(
+        "deliver", help="check, then build the buyer zip and a draft message")
+    pack.add_argument("name", help="workspace folder name")
+    pack.set_defaults(run=_deliver)
 
     commands.add_parser("list", help="list order workspaces").set_defaults(run=_list)
     commands.add_parser("templates", help="list templates").set_defaults(run=_templates)
