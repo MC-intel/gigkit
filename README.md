@@ -14,6 +14,7 @@ Run from the repo root with `python3 -m gigkit`, or from anywhere with `bin/gigk
     bin/gigkit list                      # name, template, status, created (tab separated)
     bin/gigkit check my-first-order      # pre-delivery gate
     bin/gigkit deliver my-first-order    # check, then build the buyer zip
+    bin/gigkit demo --out demo-report    # whole flow on made-up data, HTML report
 
 Workspaces live in `$GIGKIT_HOME` (default `~/Documents/gigs`):
 
@@ -25,6 +26,87 @@ Workspaces live in `$GIGKIT_HOME` (default `~/Documents/gigs`):
 
 Names are 1-64 characters from letters, digits, `.`, `_` and `-`, starting with a letter or
 digit. `new` never overwrites anything that already exists. Errors exit non-zero.
+
+## Example session
+Real output from `gigkit demo` (paths shortened to `$GIGKIT_HOME`).
+
+    $ bin/gigkit templates
+    blank	Blank workspace
+    csv-automation	CSV merge, cleanup and summary report
+    desktop-gui	Desktop window (tkinter) for a script
+    landing-page	Static landing page (HTML and CSS)
+    python-script	Python command line script
+
+    $ bin/gigkit quote script
+    Hello,
+
+    Thank you for your message. Here is a proposal for: Python command line script (basic package).
+
+    Scope:
+    - One script for a single, clearly defined task
+    - A README with run instructions
+
+    Price: $15
+    Delivery: 2 days, counted from when I have your answers and files
+    Revisions: 1
+
+    Before we start, could you answer these questions?
+    1. What should the script do, step by step?
+    2. Can you share an example input and the output you expect from it? Please remove any private data.
+    3. Which operating system and Python version will you run it on?
+    4. How often will you run it, and how large is the input?
+
+    Anything outside the scope above would be agreed and priced separately.
+
+    Thank you
+
+    --- Owner only, do not send ---
+    Price $15, platform fee 20%, your net $12.00
+    Nothing was sent. Prices are placeholders: check them before you reply.
+
+    $ bin/gigkit new blank demo-blank
+    $GIGKIT_HOME/demo-blank
+
+    $ bin/gigkit check demo-blank
+    tests failed (exit status 1); run them in work/ to see why
+    work/README.md: missing
+    demo-blank: not ready, 2 problem(s)
+
+    $ bin/gigkit new csv-automation demo-csv-automation
+    $GIGKIT_HOME/demo-csv-automation
+
+    $ bin/gigkit check demo-csv-automation
+    demo-csv-automation: clean, 14 test(s) passed
+
+    $ bin/gigkit deliver demo-csv-automation
+    $GIGKIT_HOME/demo-csv-automation/dist/demo-csv-automation-v1.zip
+    $GIGKIT_HOME/demo-csv-automation/dist/demo-csv-automation-v1-message.md
+    Nothing was sent. Review the zip and the message before you send them.
+
+    $ bin/gigkit list
+    demo-blank	blank	new	2026-11-29T01:03:31+00:00
+    demo-csv-automation	csv-automation	new	2026-11-29T01:03:31+00:00
+
+## Demo
+    bin/gigkit demo --out DIR
+
+Runs the whole flow on made-up data in a temporary `GIGKIT_HOME` (your real orders are never
+touched, nothing is sent): `templates`, `quote script`, then `new`, `check` and `deliver` for every
+template, the csv-automation sample, and `list`. `blank` and `landing-page` are checked once as
+generated (they fail, as they should), then filled with made-up content and checked again.
+
+It writes two files to `DIR` (created if needed; existing files are never overwritten):
+
+- `index.html`: a self-contained report (no scripts or external requests) with each template's
+  check result, zip contents and draft delivery note, and the sample CSV report;
+- `transcript.txt`: every command and its output.
+
+It prints both paths and exits 0, or exits 1 if any step failed (the report shows which).
+
+## Assistant skill
+`skill/SKILL.md` (name `gigkit`) tells an AI assistant how to handle an order with gigkit: quote,
+scaffold, build, check, package, then hand over. The owner approves anything sent to a buyer.
+To install it for Claude Code, copy or link the `skill` folder to `~/.claude/skills/gigkit`.
 
 ## Quote
     bin/gigkit quote <package-id> [--tier basic|standard|premium] [--fee 0.20] [--packages FILE]
