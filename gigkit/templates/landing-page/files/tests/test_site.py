@@ -45,7 +45,11 @@ class Page(HTMLParser):
         if "id" in attrs:
             self.ids.append(attrs["id"])
         for name, value in attrs.items():
-            if name == "srcset":
+            # A form sends only when the visitor presses submit: email or an https form service.
+            if (tag == "form" and name == "action"
+                    and value.lower().startswith(("mailto:", "https://"))):
+                self.links.append(value)
+            elif name == "srcset":
                 self.resources += [part.split()[0] for part in value.split(",")
                                    if part.strip()]
             elif name in RESOURCE_ATTRIBUTES:
@@ -193,6 +197,19 @@ class CheckerTests(unittest.TestCase):
             '<a href="mailto:someone@example.org">c</a><h2 id="x">d</h2><a href="#x">e</a>',
             "/* url(https://example.com/old.png) */"), [])
 
+    def test_accepts_contact_form_destinations(self):
+        for action in ("mailto:someone@example.org", "https://forms.example.org/f/1"):
+            with self.subTest(action=action):
+                self.assertEqual(self.check(f'<form action="{action}"></form>'), [])
+
+    def test_page_has_a_labelled_contact_form(self):
+        page = Page((SITE / "index.html").read_text(encoding="utf-8"))
+        self.assertEqual(len(page.attributes("form")), 1)
+        labelled = {attrs.get("for") for attrs in page.attributes("label")}
+        fields = page.attributes("input") + page.attributes("textarea")
+        self.assertTrue(fields)
+        self.assertTrue(all(attrs.get("id") in labelled for attrs in fields))
+
     def test_reports_bad_pages(self):
         bodies = [
             '<img src="missing.png" alt="">',
@@ -200,7 +217,9 @@ class CheckerTests(unittest.TestCase):
             '<script src="//example.com/a.js"></script>',
             '<link rel="stylesheet" href="https://example.com/a.css">',
             '<img srcset="https://example.com/a.png 2x" alt="">',
-            '<form action="https://example.com/send"></form>',
+            '<form action="http://example.com/send"></form>',
+            '<form action="//example.com/send"></form>',
+            '<button formaction="https://example.com/send">x</button>',
             '<style>@import "https://example.com/a.css";</style>',
             '<p style="background: url(missing.png)">x</p>',
             '<a href="missing.html">x</a>',
