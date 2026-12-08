@@ -32,7 +32,7 @@ For work that does not need the model (tests, lint, demo), cut the network off c
 
 | Command | What a pass means |
 |---|---|
-| `python3 -m unittest discover -s tests` | all 85 unit tests pass |
+| `python3 -m unittest discover -s tests` | all unit tests pass (90 as of 2026-12-08) |
 | `bin/gigkit demo --out /tmp/demo-report` | exit 0, every template quoted, built, checked and zipped |
 | `ruff check .` | no lint errors (clean today; `ruff format --check .` still lists 22 files) |
 | `coverage run -m unittest discover -s tests && coverage report` | test coverage |
