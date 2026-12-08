@@ -11,6 +11,7 @@ from unittest import mock
 import merge_csv
 
 SAMPLE = Path(__file__).resolve().parent.parent / "sample"
+SHIPPED_TOTALS = merge_csv.TOTAL_COLUMNS
 
 
 class MergeCase(unittest.TestCase):
@@ -20,6 +21,12 @@ class MergeCase(unittest.TestCase):
         self.tmp = Path(tmp.name)
         self.output = self.tmp / "out" / "merged.csv"
         self.report = self.tmp / "out" / "report.txt"
+        self.total()  # most tests have no column to add up
+
+    def total(self, *columns):
+        patcher = mock.patch.object(merge_csv, "TOTAL_COLUMNS", list(columns))
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def write(self, name, content, encoding="utf-8"):
         path = self.tmp / name
@@ -80,6 +87,7 @@ class AmountTests(unittest.TestCase):
 
 class SampleTests(MergeCase):
     def test_merges_sample_folder(self):
+        self.total(*SHIPPED_TOTALS)
         self.assertEqual(self.run_main(SAMPLE), (0, ""))
         self.assertEqual(self.merged(), [
             ["Order ID", "Product", "Quantity", "City", "Note"],
@@ -92,7 +100,8 @@ class SampleTests(MergeCase):
         report = self.report.read_text(encoding="utf-8")
         for line in ("Files read: 2", "Rows read: 7", "Blank rows removed: 1",
                      "Duplicate rows removed: 1", "Rows written: 5",
-                     "  City: 3 empty values"):
+                     "  City: 3 empty values",
+                     "  Quantity: 8 (0 empty values not added)"):
             self.assertIn(line, report.splitlines())
 
 
@@ -302,6 +311,154 @@ class ErrorTests(MergeCase):
         code, err = self.run_main(SAMPLE)
         self.assertEqual(code, 1)
         self.assertIn("different files", err)
+
+    def test_quote_problem_names_the_line_where_the_row_starts(self):
+        self.assert_rejected('a,b\n1,2\n3,"4\n5,6\n', "check the quotes on line 3.")
+
+
+class SeparatorTests(MergeCase):
+    def assert_suggests(self, content, option, *argv):
+        code, err = self.run_main(self.write("in.csv", content), *argv)
+        self.assertEqual(code, 1)
+        self.assertIn("in.csv: wrong separator?", err)
+        self.assertIn(f"--delimiter {option}.", err)
+        self.assertIn("same separator", err)
+        self.assertFalse(self.output.exists())
+        self.assertFalse(self.report.exists())
+
+    def test_header_that_splits_another_way_stops(self):
+        for content, option in (
+                ("name;city\nSam;Leeds\n", '";"'),
+                ("name;price\nSam;1,50\n", '";"'),
+                ('"name";"city"\n"Sam";"Leeds"\n', '";"'),
+                ('"name"; "city"\nSam; Leeds\n', '";"'),
+                ("name\tcity\nSam\tLeeds\n", "tab"),
+                ("name;city\n", '";"')):
+            with self.subTest(content=content):
+                self.assert_suggests(content, option)
+
+    def test_also_with_delimiter_given(self):
+        self.assert_suggests("name,city\nSam,Leeds\n", '","', "--delimiter", ";")
+
+    def test_one_wrong_file_among_good_ones_stops(self):
+        good = self.write("a.csv", "name;city\nSam;Leeds\n")
+        bad = self.write("b.csv", "name,city\nKim,York\n")
+        code, err = self.run_main(good, bad, "--delimiter", ";")
+        self.assertEqual(code, 1)
+        self.assertIn("b.csv", err)
+        self.assertFalse(self.output.exists())
+
+    def test_real_one_column_files(self):
+        for content, name in (("name\nSam\n", "name"),
+                              ('"Last, First"\nSam\n', "Last, First")):
+            with self.subTest(content=content):
+                self.assertEqual(self.run_main(self.write("in.csv", content)), (0, ""))
+                self.assertEqual(self.merged()[0], [name])
+
+
+class SpaceBeforeQuoteTests(MergeCase):
+    def test_quotes_work_after_a_space(self):
+        path = self.write("a.csv", 'id,x, "note"\n1, "a, b"\n2, "Hello",  12" ruler\n')
+        self.assertEqual(self.run_main(path), (0, ""))
+        self.assertEqual(self.merged(), [["id", "x", "note"], ["1", "a, b", ""],
+                                         ["2", "Hello", '12" ruler']])
+
+    def test_empty_tab_and_space_separated_fields_are_kept(self):
+        for delimiter, option in (("\t", "tab"), (" ", " ")):
+            with self.subTest(option=option):
+                content = delimiter.join("abc") + "\n" + delimiter.join(["1", "", "3"])
+                path = self.write("a.csv", content + "\n")
+                self.assertEqual(
+                    self.run_main(path, "--delimiter", option), (0, ""))
+                self.assertEqual(self.merged(delimiter)[1], ["1", "", "3"])
+
+    def test_text_after_the_closing_quote_stops(self):
+        for value in ('"Big" box', '"a" '):
+            with self.subTest(value=value):
+                self.assert_rejected(f"id,note\n1, {value}\n",
+                                     "check the quotes on line 2.")
+
+
+class TotalTests(MergeCase):
+    def setUp(self):
+        super().setUp()
+        self.total("Amount")
+
+    def totals(self):
+        lines = self.report.read_text(encoding="utf-8").splitlines()
+        heading = "Totals of the rows written (identical rows count once):"
+        return lines[lines.index(heading) + 1:]
+
+    def test_adds_exactly_across_files(self):
+        first = self.write("a.csv", 'id, amount \n1,"$1,234.50"\n2,0.1\n3,\n')
+        second = self.write("b.csv", "AMOUNT,id\n0.2,4\n-$4.80,5\n")
+        self.assertEqual(self.run_main(first, second), (0, ""))
+        self.assertEqual(self.totals(),
+                         ["  amount: 1230.00 (1 empty values not added)"])
+
+    def test_long_and_tiny_amounts_are_not_rounded(self):
+        big = "1234567890123456789012345678901"
+        path = self.write("a.csv", f"id,Amount\n1,{big}\n2,0.0000001\n")
+        self.assertEqual(self.run_main(path), (0, ""))
+        self.assertEqual(self.totals(),
+                         [f"  Amount: {big}.0000001 (0 empty values not added)"])
+
+    def test_identical_rows_count_once(self):
+        path = self.write("a.csv", "id,Amount\n1,5\n1,5\n")
+        self.assertEqual(self.run_main(path, path), (0, ""))
+        self.assertEqual(self.totals(), ["  Amount: 5 (0 empty values not added)"])
+
+    def test_several_columns(self):
+        self.total("Amount", "Quantity")
+        path = self.write("a.csv", "Quantity,Amount\n2,1.50\n")
+        self.assertEqual(self.run_main(path), (0, ""))
+        self.assertEqual(self.totals(), ["  Amount: 1.50 (0 empty values not added)",
+                                         "  Quantity: 2 (0 empty values not added)"])
+
+    def test_no_columns_listed_gives_no_totals(self):
+        self.total()
+        self.assertEqual(self.run_main(self.write("a.csv", "a\n1\n")), (0, ""))
+        self.assertNotIn("Totals", self.report.read_text(encoding="utf-8"))
+
+    def test_any_file_without_the_column_stops(self):
+        good = self.write("a.csv", "id,Amount\n1,5\n")
+        for content in ("id,Price\n2,6\n", "id\n"):
+            with self.subTest(content=content):
+                code, err = self.run_main(good, self.write("b.csv", content))
+                self.assertEqual(code, 1)
+                self.assertIn("b.csv: there is no column 'Amount'", err)
+                self.assertFalse(self.output.exists())
+                self.assertFalse(self.report.exists())
+
+    def test_value_that_is_not_an_amount_stops(self):
+        self.assert_rejected('id,Amount\n1,5\n2,"1,50"\n',
+                             "row 3, column 'Amount': '1,50' is not a number")
+
+    def test_possible_european_notation_stops_unless_comma_separated(self):
+        for delimiter, option in ((";", ";"), ("\t", "tab"), ("|", "|")):
+            for value in ("1,234", "1.234", "-$12.500", "+999,000"):
+                with self.subTest(delimiter=delimiter, value=value):
+                    path = self.write(
+                        "a.csv", f"id{delimiter}Amount\n1{delimiter}{value}\n")
+                    code, err = self.run_main(path, "--delimiter", option)
+                    self.assertEqual(code, 1)
+                    self.assertIn("two different numbers", err)
+                    self.assertFalse(self.output.exists())
+
+    def test_unambiguous_values_in_a_semicolon_file(self):
+        values = ["1234", "12.50", "0.500", "1234.567", "1.2340", "1,234.50",
+                  "1,234,567"]
+        rows = "".join(f"{n};{value}\n" for n, value in enumerate(values))
+        path = self.write("a.csv", "id;Amount\n" + rows)
+        self.assertEqual(self.run_main(path, "--delimiter", ";"), (0, ""))
+        self.assertEqual(self.totals(),
+                         ["  Amount: 1238284.3010 (0 empty values not added)"])
+
+    def test_comma_file_reads_them_as_us_notation(self):
+        path = self.write("a.csv", 'id,Amount\n1,"1,234"\n2,1.234\n')
+        self.assertEqual(self.run_main(path), (0, ""))
+        self.assertEqual(self.totals(),
+                         ["  Amount: 1235.234 (0 empty values not added)"])
 
 
 if __name__ == "__main__":
