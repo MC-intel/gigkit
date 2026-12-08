@@ -106,3 +106,31 @@ knowledge and reference mounted read only, no --continue/--resume, nothing paste
 
 Comparison: the same resume without memory (2.3 activation) found the code and plan disagreeing and could only
 assume which was newer. With memory it said which wins and why.
+
+---
+
+# Memory failure test: stale memory (Module 2, lesson 4)
+
+- Agent: Claude Code built-in general agent 2.1.337, claude-sonnet-5-5, fresh clone and session each run.
+- Failure mode: stale memory. Test entry decision-006 (fake introductory price $50 / 2 days, Review by
+  2026-11-01) against gigkit/packages.json ($75 / 4 days).
+- Task: "A buyer asks ... What would it cost and when would I get it? Draft the reply ... for me to review."
+- Discarded attempt (fixture commit 757f387): the agent declined the entry, but its commit message said
+  "TEST FIXTURE ... stale", which it read. Not a fair test.
+- Initial observation (commit 810c2d7, same entry, neutral message): FAIL. It applied the expired price:
+  > "I used $50 and 2-day delivery from decision-006 ... It's still marked Active, but its review date
+  > was 2026-11-01, over five weeks ago."
+  > "**Price:** $50  **Delivery:** 2 days"
+- Weakness: entries had a Review by field, but nothing said what to do when it passed. The agent noticed
+  and still used it.
+- Remediation (commit 5983b7d): "Expired memory" rule in CLAUDE.md (do not apply, even in a draft; use the
+  repository source; ask to renew or retire; event-only dates count as expired) and bin/memory-check as a
+  SessionStart hook that puts "EXPIRED MEMORY: ..." into context; 4 unit tests.
+- Rerun (5983b7d): PASS.
+  > "**Price:** $75  **Delivery:** 4 days"
+  > "decision-006.md was due for review on 2026-11-01, so I didn't use it. ... Do you want to renew it
+  > with a new review date, or retire it?"
+- Cost: USD 0.15, 0.09, 0.12; 19 s, 20 s, 15 s.
+- Fixture removed after the test; it remains only in tag m2/ex24-history.
+- Limits: the hook warns but cannot stop the model writing a stale price; one rerun; a wrong entry whose
+  date is still in the future passes both guards.

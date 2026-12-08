@@ -31,3 +31,9 @@ the owner has to change the rule first; an agent cannot.
 Knowledge and reference are mounted read only in the sandbox (setup.md). File modes alone were
 not enough: the container runs as root, so a write succeeded despite mode 444/555. Allowing agent
 writes there would let an agent relax a rule that is blocking its own task.
+
+## Stale entries
+An Active entry past its Review by date, or without a calendar date, is not applied (CLAUDE.md,
+"Expired memory"). `bin/memory-check` runs at session start (.claude/settings.json) and names such
+entries. It informs; it does not block, because the harm here (a wrong price in a drafted reply)
+is text, not a tool call a hook could deny.
