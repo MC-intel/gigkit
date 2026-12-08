@@ -1,0 +1,6 @@
+{
+  "file_read": ["triager", "implementer", "verifier"],
+  "file_write": ["implementer"],
+  "codebase_search": ["triager", "implementer"],
+  "test_runner": ["verifier"]
+}

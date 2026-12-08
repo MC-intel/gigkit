@@ -163,3 +163,18 @@ Start tag: lesson-4-lab-start.
   stale-memory rule I wrote in lesson 4. Fixed in 63aabf9 (expiry applies to decision entries only). Runs 1-3
   used the fixed rule and runs 2 and 3 cite the template rules.
 - Follow-up: the desktop-gui findings are filed as an issue on the project board.
+
+---
+
+# Orchestrated defect workflow (Module 3, lesson 1)
+
+defect-orchestrator v1 with defect-triager / implementer / verifier v1, claude-sonnet-5-5, sandbox
+agent-sandbox:gigkit-m3, fresh clone. Evidence: .eval-artifacts/runs/dev/, docs/evidence/.
+
+| Run | Task (desktop-gui) | What happened | Matched design? | Issue or change |
+|---|---|---|---|---|
+| 0 | quoted path | coursetools server failed to start (mcp 2.x removed mcp.server.fastmcp); orchestrator launched no subagent and reported it. | Yes (stopped, no claim) | Import FastMCP from fastmcp. |
+| 1 | quoted path pasted with quotes is "missing" | Triager planned and the run stopped at the human checkpoint; after APPROVED, implementer then verifier. 13 tests OK. 81 s, USD 0.32 total. | Yes | None. |
+| 2 | Stop does not end child programs (plan pre-approved) | triager, implementer, verifier, then the verifier a second time. 15 tests OK. 148 s, USD 0.40. | Partly | First verifier pass could not check the template rules: it cannot list folders and guessed five file names. The orchestrator sent it back with the exact path. Change: implementer and verifier v2 name the rules file. |
+
+Boundary test: defect-verifier has no file_write (`No such tool available`); the server also refuses its role.

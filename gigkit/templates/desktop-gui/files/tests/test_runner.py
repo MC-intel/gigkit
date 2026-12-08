@@ -1,7 +1,9 @@
 import contextlib
 import io
+import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -9,6 +11,17 @@ import runner
 import script
 
 SAMPLE = Path(__file__).resolve().parent.parent / "sample" / "input.txt"
+
+# A script that starts a program sharing its output, then writes the marker file.
+STARTS_CHILD = """\
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])
+Path(sys.argv[1]).write_text('started', encoding='utf-8')
+"""
 
 
 class TempCase(unittest.TestCase):
@@ -62,8 +75,17 @@ class RunnerTests(TempCase):
         job = self.finish(runner.build_command(str(path)))
         self.assertIn("Words: 2", job.output)
 
+    def test_quoted_path(self):
+        path = self.make("my café file.txt", "one two")
+        command = runner.build_command(f'"{path}"')
+        self.assertEqual(command[-1], str(path.absolute()))
+        job = self.finish(command)
+        self.assertEqual(job.status(), "Finished.")
+        self.assertIn("Words: 2", job.output)
+
     def test_requires_an_existing_file(self):
-        for chosen in ("", "   ", str(self.tmp), str(self.tmp / "missing.txt")):
+        missing = self.tmp / "missing.txt"
+        for chosen in ("", "   ", str(self.tmp), str(missing), f'"{missing}"'):
             with self.subTest(chosen=chosen):
                 with self.assertRaises(ValueError):
                     runner.build_command(chosen)
@@ -83,6 +105,34 @@ class RunnerTests(TempCase):
         job = runner.Job([sys.executable, "-c", "import time; time.sleep(60)"])
         job.stop()
         self.assertTrue(job.wait(30))
+        self.assertEqual(job.status(), "Stopped.")
+
+    def start_with_child(self, code):
+        """Run the code and return the job once its child program has started."""
+        path = self.make("parent.py", code)
+        marker = self.tmp / "marker"
+        job = runner.Job([sys.executable, "-u", str(path), str(marker)])
+        self.addCleanup(job.wait, 90)
+        self.addCleanup(job.stop)
+        deadline = time.monotonic() + 30
+        while not marker.exists():
+            self.assertLess(time.monotonic(), deadline, "the child did not start")
+            time.sleep(0.05)
+        return job
+
+    def test_stop_ends_programs_the_script_started(self):
+        job = self.start_with_child(STARTS_CHILD + "time.sleep(60)\n")
+        job.stop()
+        self.assertTrue(job.wait(10))
+        self.assertEqual(job.status(), "Stopped.")
+
+    @unittest.skipIf(os.name == "nt", "taskkill cannot follow a script that has exited")
+    def test_stop_after_the_script_has_exited(self):
+        job = self.start_with_child(STARTS_CHILD)
+        job._process.wait(10)  # the script itself has ended
+        self.assertFalse(job.done())  # its child still holds the output open
+        job.stop()
+        self.assertTrue(job.wait(10))
         self.assertEqual(job.status(), "Stopped.")
 
 

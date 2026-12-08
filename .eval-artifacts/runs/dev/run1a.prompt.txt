@@ -1,0 +1,2 @@
+Template: desktop-gui
+Defect report: a file path pasted with surrounding quotes (Windows "Copy as path") is reported as missing although the file exists.
