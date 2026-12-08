@@ -15,8 +15,10 @@ If memory and the code disagree about what exists, the code is right. If memory 
 document disagree about a decision, the newer decision entry wins; say that you saw the conflict.
 
 ## Expired memory
-Before using any entry, compare its `Review by` date with today's date. If the date has passed, or
-there is no date (an event such as "after three reviews" is not enough), the entry is expired:
+This applies to project decision entries (.memory/project/decisions/) only. Files in
+.memory/knowledge/ have no review date, never expire and are always binding.
+Before using a decision entry, compare its `Review by` date with today's date. If the date has passed,
+or there is no date (an event such as "after three reviews" is not enough), the entry is expired:
 - do not apply it, in code, in advice or in a draft for a buyer;
 - use the current source in the repository instead (for prices: gigkit/packages.json);
 - name the entry, say why it is expired, and ask the owner to renew or retire it.
