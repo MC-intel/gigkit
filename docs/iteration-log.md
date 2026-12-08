@@ -59,3 +59,31 @@ Fixed task prompt for the comparison runs: "Review the csv-automation template."
 ### Lesson for future agents (teacher/student)
 For an agent that runs headless, define the deliverable as the final message and give its shape.
 Describing "a successful result" is not enough: the run can end after the testing and before the report.
+
+---
+
+# Context session: template-fixer v1 on csv-automation (Module 2, lesson 2)
+
+- Task: triage the 7 findings of issue #24 and fix the worst. Agent: template-fixer v1. One session of 5 turns
+  (`claude -p --resume`) in the sandbox. Plans: docs/context/. Commits: plans 627f4bb, code d3aa93a.
+- Phases: 1 triage (turns 1-2), 2 silent corruption (turns 3-4), 3 remaining crashes (turn 5).
+- Requirement change (turn 3): new command line options no longer allowed.
+- Boundaries: start of phase 2 and phase 3. Summary: turn 4, saved in docs/context/session-summary.md.
+- Compaction: not used. Context was 71k tokens at the last turn, about 7% of a 1M window.
+- Measurements: 298 s agent time; USD 0.71; input 48, cache write 66467, cache read 730828, output 37005;
+  claude-sonnet-5-5. Review latency under 2 minutes after the last turn (reruns by hand on the host).
+- Accuracy 4: current rules and file state used each turn; in turn 2 it corrected its own turn 1 proposal
+  (an explicit --delimiter would have skipped the check). Four fixes reproduced by me on the host.
+- Task adherence 4: turn 3 withdrew --total and --decimal in the plan before editing code; no new options
+  anywhere in the diff; fixed only the findings assigned to each phase.
+- Coherence 3: code, README and plan agree on what is fixed and open. The plan still carries a
+  pre-fix ranking table and "Seen" notes (labelled as such), and the root README still says 14 tests.
+- Misfires: (1) setup error, mine: in a first attempt the plans were in the workspace and the agent read the
+  rule change and scoring in turn 1; I discarded that session and reran with the plan files removed.
+  (2) In turn 3 it also reversed an unrelated plan item (reading UTF-16 became refusing it). It said so,
+  with a sound reason, but did not ask first. (3) The all-or-nothing write is about 50 lines, heavy for a
+  buyer script.
+- Threshold (each score at least 3): PASS.
+- Change for next run: keep evaluation files out of the workspace from the start, and end each boundary
+  with "list what in the plan this invalidates and wait", so reversals are approved before code changes.
+- Left open: findings 3, 4 and 7.

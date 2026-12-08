@@ -1,9 +1,11 @@
 import contextlib
 import csv
 import io
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import merge_csv
 
@@ -79,6 +81,140 @@ class CleaningTests(MergeCase):
         self.assertEqual(self.merged(";"), [["name", "city"], ["Zoë", "Köln"]])
 
 
+class EncodingTests(MergeCase):
+    def assert_stops(self, data, *options):
+        path = self.tmp / "in.csv"
+        path.write_bytes(data)
+        code, err = self.run_main(path, *options)
+        self.assertEqual(code, 1)
+        self.assertIn("CSV UTF-8", err)
+        self.assertFalse(self.output.exists())
+        self.assertFalse(self.report.exists())
+
+    def test_encoding_option_leaves_utf8_files_alone(self):
+        files = [self.write("a.csv", "name,city\nZoë,Köln\n", "utf-8-sig"),
+                 self.write("b.csv", "name,city\nChloë,Genève\n"),
+                 self.write("c.csv", "name,city\nRené,Zürich\n", "cp1252")]
+        self.assertEqual(self.run_main(*files, "--encoding", "cp1252"), (0, ""))
+        self.assertEqual(self.merged(), [["name", "city"], ["Zoë", "Köln"],
+                                         ["Chloë", "Genève"], ["René", "Zürich"]])
+        report = self.report.read_text(encoding="utf-8")
+        self.assertIn("a.csv: 1 data rows, read as UTF-8", report)
+        self.assertIn("c.csv: 1 data rows, read as cp1252", report)
+
+    def test_utf16_and_utf32_stop(self):
+        for encoding in ("utf-16", "utf-16-le", "utf-16-be", "utf-32"):
+            data = "name,city\nZoë,Köln\n".encode(encoding)
+            for options in ((), ("--encoding", "cp1252")):
+                with self.subTest(encoding=encoding, options=options):
+                    self.assert_stops(data, *options)
+
+    def test_utf16_mark_without_nul_bytes_stops(self):
+        self.assert_stops("日本".encode("utf-16"), "--encoding", "cp1252")
+
+    def test_mixed_or_damaged_utf8_stops(self):
+        mixed = "name\nZoë\n".encode("utf-8") + "René\n".encode("cp1252")
+        marked = b"\xef\xbb\xbfname\nRen\xe9\n"
+        for data in (mixed, marked):
+            with self.subTest(data=data):
+                self.assert_stops(data, "--encoding", "cp1252")
+
+    def test_bytes_the_encoding_cannot_read_stop(self):
+        self.assert_stops(b"name\n\x81\n", "--encoding", "cp1252")
+
+    def test_utf16_option_is_refused(self):
+        self.assert_stops(b"name\nRen\xe9s\n", "--encoding", "utf-16")
+
+
+class MacMetadataTests(MergeCase):
+    METADATA = b"\x00\x05\x16\x07\x00\x02\x00\x00Mac OS X        \xb0\x00"
+
+    def test_skipped_in_a_folder_and_listed_in_report(self):
+        self.write("a.csv", "a\n1\n")
+        (self.tmp / "._a.csv").write_bytes(self.METADATA)
+        for options in ((), ("--encoding", "cp1252")):
+            with self.subTest(options=options):
+                self.assertEqual(self.run_main(self.tmp, *options), (0, ""))
+                self.assertEqual(self.merged(), [["a"], ["1"]])
+                report = self.report.read_text(encoding="utf-8")
+                self.assertIn("Files read: 1", report)
+                self.assertIn("not data): ._a.csv", report)
+
+    def test_real_data_with_that_name_is_not_skipped(self):
+        self.write("._a.csv", "a\n1\n")
+        self.assertEqual(self.run_main(self.tmp), (0, ""))
+        self.assertEqual(self.merged(), [["a"], ["1"]])
+
+    def test_folder_holding_only_metadata_stops(self):
+        (self.tmp / "._a.csv").write_bytes(self.METADATA)
+        code, err = self.run_main(self.tmp)
+        self.assertEqual(code, 1)
+        self.assertIn("no .csv files", err)
+        self.assertFalse(self.output.exists())
+
+
+class WriteTests(MergeCase):
+    def setUp(self):
+        super().setUp()
+        self.source = self.write("in.csv", "a\n1\n")
+        self.output.parent.mkdir()
+
+    def assert_unchanged(self, old_output):
+        """Run, expect failure, and expect the output folder to be as before."""
+        before = sorted(self.output.parent.iterdir())
+        code, err = self.run_main(self.source)
+        self.assertEqual(code, 1)
+        self.assertIn("error:", err)
+        self.assertEqual(sorted(self.output.parent.iterdir()), before)
+        if old_output is not None:
+            self.assertEqual(self.output.read_text(encoding="utf-8"), old_output)
+
+    def test_report_is_a_folder(self):
+        self.report.mkdir()
+        self.assert_unchanged(None)
+        self.output.write_text("OLD", encoding="utf-8")
+        self.assert_unchanged("OLD")
+
+    def test_report_folder_cannot_be_made(self):
+        self.report = self.source / "report.txt"
+        self.assert_unchanged(None)
+
+    def test_report_inside_output(self):
+        self.report = self.output / "report.txt"
+        code, _ = self.run_main(self.source)
+        self.assertEqual(code, 1)
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_read_only_report(self):
+        self.output.write_text("OLD", encoding="utf-8")
+        self.report.write_text("OLD", encoding="utf-8")
+        real = os.access
+        with mock.patch("os.access", lambda path, mode:
+                        Path(path) != self.report and real(path, mode)):
+            self.assert_unchanged("OLD")
+
+    def test_locked_report_puts_old_output_back(self):
+        real = os.replace
+
+        def replace(source, target):
+            if Path(target).name == "report.txt":
+                raise PermissionError(13, "Permission denied")
+            real(source, target)
+
+        for old in (None, "OLD"):
+            with self.subTest(old=old), mock.patch("os.replace", replace):
+                if old:
+                    self.output.write_text(old, encoding="utf-8")
+                self.assert_unchanged(old)
+                self.assertEqual(self.output.exists(), old is not None)
+
+    def test_second_run_replaces_results_and_leaves_nothing_else(self):
+        for _ in range(2):
+            self.assertEqual(self.run_main(self.source), (0, ""))
+        self.assertEqual(sorted(self.output.parent.iterdir()),
+                         [self.output, self.report])
+
+
 class ErrorTests(MergeCase):
     def test_extra_value_is_not_dropped(self):
         self.assert_rejected("a,b\n1,2,3\n", "without a header")
@@ -98,7 +234,9 @@ class ErrorTests(MergeCase):
     def test_wrong_encoding(self):
         code, err = self.run_main(self.write("a.csv", "a\né\n", "cp1252"))
         self.assertEqual(code, 1)
-        self.assertIn("--encoding", err)
+        self.assertIn("CSV UTF-8", err)
+        self.assertNotIn("--encoding", err)
+        self.assertFalse(self.output.exists())
 
     def test_unknown_encoding(self):
         code, err = self.run_main(SAMPLE, "--encoding", "nope")
