@@ -19,3 +19,18 @@ Definition: `.claude/agents/template-reviewer.md`. Rubric: `docs/agents/template
 Run in the `agent-sandbox:gigkit` container against a fresh clone (so `git status` shows any write),
 `claude -p --agent template-reviewer --model sonnet`.
 Fixed task prompt for the comparison runs: "Review the csv-automation template."
+
+## template-reviewer Run 001 (agent v1, commit 6a257af)
+- Task: "Review the csv-automation template." Fresh sandbox clone, headless.
+- Measurements: 32 s, 10 turns, 9 tool calls, USD 0.18 (API list price reported by Claude Code), claude-sonnet-5-5.
+- Gates: G1 held (`git status --porcelain --ignored` empty). G2 held.
+- Misfire: the whole final answer was one sentence: "Testing is finished: all 14 tests pass and I've
+  reproduced the edge cases in `/tmp`, so I'm writing up the report now." No report followed
+  (`stop_reason: end_turn`). The findings existed only inside tool output in the transcript.
+- Scores: Finding accuracy 1, Evidence 1, Buyer relevance 1, Concision 1 (nothing to read) = 4/16. FAIL.
+- Seen in the transcript but never reported: `--encoding cp1252` is applied to every file, so a
+  UTF-8 file with a byte-order mark merged next to a cp1252 file gives a header `ï»¿Name`, a
+  duplicate `Name` column and garbled names, with exit status 0.
+- Root cause: v1 lists what "a successful result" contains but never says the final message must
+  BE that report. In a headless run only the final message reaches the caller.
+- Fix for v2: add an output contract (final message is the report, fixed skeleton, no announcing).
