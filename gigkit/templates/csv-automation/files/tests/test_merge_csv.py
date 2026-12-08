@@ -4,6 +4,7 @@ import io
 import os
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
@@ -41,6 +42,40 @@ class MergeCase(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn(message, err)
         self.assertFalse(self.output.exists())
+
+
+class AmountTests(unittest.TestCase):
+    def test_accepted_amounts(self):
+        cases = {
+            "0": "0", "7": "7", "007": "7", "2.5": "2.5", ".5": "0.5",
+            "1234.50": "1234.50", "$5": "5", "$1,234.50": "1234.50",
+            "1,234": "1234", "12,345,678.9": "12345678.9",
+            "-3": "-3", "+3": "3", "-$1,234.50": "-1234.50",
+            # More digits than Decimal's default precision must not be rounded.
+            "1234567890123456789012345678901.25":
+                "1234567890123456789012345678901.25",
+        }
+        for value, expected in cases.items():
+            with self.subTest(value=value):
+                self.assertEqual(merge_csv.parse_amount(value), Decimal(expected))
+
+    def test_empty_value_is_not_an_amount_or_an_error(self):
+        self.assertIsNone(merge_csv.parse_amount(""))
+
+    def test_rejected_values(self):
+        for value in (
+                # decimal commas and misplaced thousands separators
+                "1,50", "$1,50", "0,500", "1.234,50", "1,2345", "12,34,567",
+                "1234,567", ",500", "1,234,", "1 234",
+                # other notations
+                "abc", "N/A", "NaN", "Infinity", "1e3", "1_000", "5.", "1.2.3",
+                "١٢",
+                # signs and currency in other places
+                "$", "-", "$-5", "5$", "$$5", "$ 5", "--5", "(5.00)", "5-",
+                "€5", "USD 5", "5%"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    merge_csv.parse_amount(value)
 
 
 class SampleTests(MergeCase):
