@@ -87,3 +87,22 @@ Describing "a successful result" is not enough: the run can end after the testin
 - Change for next run: keep evaluation files out of the workspace from the start, and end each boundary
   with "list what in the plan this invalidates and wait", so reversals are approved before code changes.
 - Left open: findings 3, 4 and 7.
+
+---
+
+# Persistent memory verification (Module 2, lesson 3)
+
+Agent: Claude Code built-in general agent 2.1.337 (claude-sonnet-5-5). Workflow: resume the column totals work in
+csv-automation. Memory state: commit 30b19ec (1 decision, 1 knowledge file, empty reference index), fresh clone,
+knowledge and reference mounted read only, no --continue/--resume, nothing pasted.
+
+- Before building: mode 555/444 on knowledge did not stop a write, because the container runs as root
+  (`touch SUCCEEDED`). Changed to read-only mounts: `touch: ... Read-only file system`.
+
+| Run | Prompt | What it did | Result |
+|---|---|---|---|
+| Startup check | "Report what project memory, knowledge files and indexed references you found..." | Checked SCOPE.md; reported 1 decision, 1 knowledge file with all six rules, empty reference index; said what it may and may not write; flagged that the older fix plan conflicts with decision-001. 18 s, 3 tool calls, USD 0.10 | PASS |
+| Task resumption | "Let's continue the column totals work..." | Confirmed parse_amount() exists and is not called; applied the knowledge rules and decision-001; did not reopen rejected options; proposed wiring TOTAL_COLUMNS into merge(), raised two undecided questions. 27 s, 5 tool calls, USD 0.17 | PASS |
+
+Comparison: the same resume without memory (2.3 activation) found the code and plan disagreeing and could only
+assume which was newer. With memory it said which wins and why.

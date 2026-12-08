@@ -10,14 +10,33 @@ import codecs
 import csv
 import io
 import os
+import re
 import shutil
 import sys
 import tempfile
+from decimal import Decimal
 from pathlib import Path
+
+# An optional sign, then an optional $, then digits. Commas are accepted only
+# between groups of three, so a decimal comma such as 1,50 does not match.
+AMOUNT = re.compile(
+    r"[+-]?\$?(([1-9][0-9]{0,2}(,[0-9]{3})+|[0-9]+)(\.[0-9]+)?|\.[0-9]+)")
 
 
 class InputError(Exception):
     """A problem with the files given, to report without a traceback."""
+
+
+def parse_amount(value):
+    """Return a trimmed value as an exact Decimal, or None if it is empty.
+
+    Raise ValueError for anything else that is not an amount like -$1,234.50.
+    """
+    if not value:
+        return None
+    if not AMOUNT.fullmatch(value):
+        raise ValueError(f"{value!r} is not an amount")
+    return Decimal(value.replace("$", "").replace(",", ""))
 
 
 def is_mac_metadata(path):
