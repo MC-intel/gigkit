@@ -1,19 +1,19 @@
 # csv-automation fix plan (issue #24)
 
 Phases 1 (triage) and 2 (silent corruption: #1, #2) are complete. Phase 3 (remaining crashes)
-fixed #5 and #6.
+fixed #5 and #6. #3, #4 and #7 were built on 2026-12-08.
 
 | Finding | State of the code |
 |---|---|
 | #1 encoding per file | Fixed |
 | #2 UTF-16 | Fixed |
-| #3 wrong separator | **Open:** decided, not built. Can still exit 0 with one column |
-| #4 space before a quote | **Open:** decided, not built. Can still exit 0 with broken values |
+| #3 wrong separator | Fixed, with the limit in section 2 |
+| #4 space before a quote | Fixed |
 | #5 bad `--report` path | Fixed |
 | #6 `._name.csv` files | Fixed |
-| #7 totals | **Open:** not decided, not built. The Standard package promise is not met |
+| #7 totals | Fixed |
 
-Tested: 29 template tests and 90 repository tests pass (Python 3.12 only). The "Seen" notes and
+Tested: 50 template tests pass on Python 3.12 and 3.13; 90 repository tests pass on 3.12. The "Seen" notes and
 the ranking table describe the code before any fix.
 
 **Rule from phase 2: no new command line options.** Buyers are non-programmers: the program
@@ -92,6 +92,9 @@ Options considered:
 | C. Warn but write the results | Rejected: leaves wrong result files |
 | D. Require `--delimiter` on every run | Rejected: burdens comma users, and does not catch a wrong choice |
 
+**Built:** as above. It also stops when the header's quotes cannot be read with the separator in
+use (`"name";"city"` read with commas) but the header splits with another one.
+
 **Limit:** when the wrong separator still gives two or more header columns (`Name;Price, EUR`
 read with commas), the file is not caught.
 
@@ -121,24 +124,19 @@ Options considered:
 | C. Rewrite the text before parsing | Rejected: can damage quoted values that span lines |
 | D. Document it only | Rejected: wrong output stays silent |
 
+**Built:** as above. The quote message names the line where the row starts. A tab before a quote
+in a comma file is not skipped.
+
 ## 4. Finding #7: no column totals
 
 **Seen:** the report has row counts and empty-value counts only. `gigkit/packages.json` promises
 "counts and totals" for Standard.
 
-**Revised in phase 2:** the earlier `--total` and `--decimal` options are withdrawn.
-
-**Proposed, not yet decided:** a list `TOTAL_COLUMNS` at the top of `merge_csv.py`, filled in by
-the seller when tailoring the template to the buyer's files (set to `Quantity` for the sample).
-The buyer types nothing. The report shows each total, using `Decimal`.
-- Stop, writing nothing, if a listed column is missing or a value is not a plain number with a
-  `.` decimal point. Name the file and row. Reject `NaN`, `Infinity`, `1_000`, `1e3`, decimal
-  commas, thousands separators and currency signs.
-- Alternative: total every column whose values are all numbers. Not preferred, because it adds up
-  order numbers and postcodes.
-
-**Note:** totals are taken after duplicate removal, so two real but identical rows count once.
-The README already says repeats are kept once; add that this affects totals.
+**Fixed:** a list `TOTAL_COLUMNS` at the top of `merge_csv.py`, set by the seller for each order
+(`Quantity` for the sample). The buyer types nothing. Totals use `Decimal` and are taken after
+duplicate removal. Decisions and rejected options: `.memory/project/decisions/`, entries 001 to
+004. They replace the earlier proposal here, including its rejection of `$` and thousands
+separators and the withdrawn `--total` and `--decimal` options.
 
 ## 5. Finding #6: `._name.csv` stops the run
 
@@ -180,7 +178,6 @@ where the copy is. A locked file was tested by simulation, not on Windows.
 
 ## Implementation notes
 
-- Remaining: #3, #4 (decisions above), then #7 once decided. When #3 and #4 are built, remove
-  the matching warnings under "Check your result" in the template README.
+- Nothing in this plan is left to build.
 - Add a test for each case, and run the sample and the repository tests (`tests/` at the root).
 - No new options. Changed meaning: `--encoding` applies only to files that are not UTF-8.

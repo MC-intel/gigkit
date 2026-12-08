@@ -2,7 +2,7 @@
 
 Cleaning: spaces around headers and values are removed, blank rows and exact
 duplicate rows are dropped, and columns are matched by header name (ignoring
-case and extra spaces).
+case and extra spaces). The report adds up the columns named in TOTAL_COLUMNS.
 """
 
 import argparse
@@ -14,13 +14,24 @@ import re
 import shutil
 import sys
 import tempfile
-from decimal import Decimal
+from decimal import MAX_PREC, Decimal, localcontext
 from pathlib import Path
+
+# The columns the report adds up. Every input file must have all of them. Set this
+# for each order, and change sample/ to match or the sample run will stop.
+TOTAL_COLUMNS = ["Quantity"]
 
 # An optional sign, then an optional $, then digits. Commas are accepted only
 # between groups of three, so a decimal comma such as 1,50 does not match.
 AMOUNT = re.compile(
     r"[+-]?\$?(([1-9][0-9]{0,2}(,[0-9]{3})+|[0-9]+)(\.[0-9]+)?|\.[0-9]+)")
+# Amounts such as 1,234 or 1.234: in European notation the comma is the decimal
+# mark and the point separates thousands, so these can mean two numbers.
+AMBIGUOUS = re.compile(r"[+-]?\$?[1-9][0-9]{0,2}[.,][0-9]{3}")
+
+# Separators looked for when a header does not split: character -> (name, option).
+SEPARATORS = {",": ("a comma", '","'), ";": ("a semicolon", '";"'),
+              "\t": ("a tab", "tab")}
 
 
 class InputError(Exception):
@@ -37,6 +48,21 @@ def parse_amount(value):
     if not AMOUNT.fullmatch(value):
         raise ValueError(f"{value!r} is not an amount")
     return Decimal(value.replace("$", "").replace(",", ""))
+
+
+def amount_to_add(value, delimiter):
+    """Like parse_amount, but explain the problem, and refuse to guess."""
+    # A comma-separated file is taken to use the point as its decimal mark.
+    if delimiter != "," and AMBIGUOUS.fullmatch(value):
+        whole = value.replace(",", "").replace(".", "")
+        decimal = value.replace(",", ".") + "0"
+        raise ValueError(f"{value!r} can mean two different numbers. Write {whole} "
+                         f"if it is a whole number, or {decimal} if it is a decimal")
+    try:
+        return parse_amount(value)
+    except ValueError:
+        raise ValueError(f"{value!r} is not a number that can be added up. Write it "
+                         "like 1234.50, with a point for decimals") from None
 
 
 def is_mac_metadata(path):
@@ -92,14 +118,55 @@ def decode(path, fallback=None):
     raise InputError(f"{path} is not saved as UTF-8. {advice}")
 
 
+def csv_reader(text, delimiter):
+    # A space before a quote is skipped, so the quotes still work. Not when the
+    # separator is a space: that would merge empty columns.
+    return csv.reader(io.StringIO(text, newline=""), delimiter=delimiter,
+                      skipinitialspace=delimiter != " ", strict=True)
+
+
+def header_width(text, delimiter):
+    """Number of columns in the first line, or None if its quotes cannot be read."""
+    try:
+        return len(next(csv_reader(text, delimiter), []))
+    except csv.Error:
+        return None
+
+
+def check_separator(path, text, delimiter):
+    """Stop if the header splits with another separator but not the one in use."""
+    # None: quoted names such as "a";"b" cannot even be read with the wrong one.
+    if header_width(text, delimiter) not in (1, None):
+        return
+    widths = {other: header_width(text, other) or 0
+              for other in SEPARATORS if other != delimiter}
+    best = max(widths, key=widths.get)
+    if widths[best] < 2:
+        return
+    used = SEPARATORS.get(delimiter, (repr(delimiter),))[0]
+    name, option = SEPARATORS[best]
+    raise InputError(
+        f"{path}: wrong separator? The header line does not split into columns at "
+        f"{used}, but it does at {name}. Run again with --delimiter {option}. All "
+        "files in one run must use the same separator. If this file really has one "
+        "column, put quotes around its name. No results were written.")
+
+
 def read_csv(path, delimiter=",", fallback=None):
     """Return (rows, encoding): lists of trimmed values, header first."""
     text, encoding = decode(path, fallback)
-    reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, strict=True)
+    check_separator(path, text, delimiter)
+    reader = csv_reader(text, delimiter)
+    rows, line = [], 1  # line: where the row being read starts
     try:
-        rows = [[value.strip() for value in row] for row in reader]
+        for row in reader:
+            rows.append([value.strip() for value in row])
+            line = reader.line_num + 1
     except csv.Error as exc:
-        raise InputError(f"{path}: line {reader.line_num}: {exc}") from None
+        raise InputError(
+            f"{path}: check the quotes on line {line}. A value that starts with a "
+            "quote needs a closing quote, with nothing between it and the next "
+            f"separator. No results were written. (Detail: {exc})") from None
     if not rows or not any(rows[0]):
         raise InputError(f"{path}: the first line must be a header row")
     return rows, encoding
@@ -110,6 +177,9 @@ def merge(paths, delimiter=",", fallback=None):
     columns = {}  # matching key -> header as first seen
     records, seen = [], set()
     stats = {"files": [], "blank": 0, "duplicates": 0}
+    # matching key -> [name, sum, rows with no value]
+    totals = {" ".join(name.split()).casefold(): [name, Decimal(0), 0]
+              for name in TOTAL_COLUMNS}
     for path in paths:
         (header, *body), encoding = read_csv(path, delimiter, fallback)
         keys = []
@@ -121,6 +191,11 @@ def merge(paths, delimiter=",", fallback=None):
                     raise InputError(f"{path}: column {name!r} appears twice")
                 columns.setdefault(key, name)
             keys.append(key)
+        for key, (name, *_) in totals.items():
+            if key not in keys:
+                raise InputError(
+                    f"{path}: there is no column {name!r}, which the report adds up. "
+                    "Every file needs it. No results were written.")
         stats["files"].append((path.name, len(body), encoding))
         for number, row in enumerate(body, start=2):
             if not any(row):
@@ -131,12 +206,29 @@ def merge(paths, delimiter=",", fallback=None):
                 raise InputError(
                     f"{path}: row {number} has a value in a column without a header")
             record = {key: value for key, value in zip(keys, row) if key and value}
+            amounts = {}
+            for key, (name, *_) in totals.items():
+                try:
+                    amounts[key] = amount_to_add(record.get(key, ""), delimiter)
+                except ValueError as exc:
+                    raise InputError(f"{path}: row {number}, column {name!r}: {exc}. "
+                                     "No results were written.") from None
             identity = frozenset(record.items())
             if identity in seen:
                 stats["duplicates"] += 1
                 continue
             seen.add(identity)
             records.append(record)
+            with localcontext() as context:
+                context.prec = MAX_PREC  # the default would round long amounts
+                for key, amount in amounts.items():
+                    if amount is None:
+                        totals[key][2] += 1
+                    else:
+                        totals[key][1] += amount
+    # Show each column under the name it has in the files.
+    stats["totals"] = [(columns.get(key, name), total, empty)
+                       for key, (name, total, empty) in totals.items()]
     rows = [[record.get(key, "") for key in columns] for record in records]
     return list(columns.values()), rows, stats
 
@@ -158,6 +250,10 @@ def build_report(columns, rows, stats):
     for index, name in enumerate(columns):
         empty = sum(1 for row in rows if not row[index])
         lines.append(f"  {name}: {empty} empty values")
+    if stats.get("totals"):
+        lines += ["", "Totals of the rows written (identical rows count once):"]
+        lines += [f"  {name}: {total:f} ({empty} empty values not added)"
+                  for name, total, empty in stats["totals"]]
     return "\n".join(lines) + "\n"
 
 
