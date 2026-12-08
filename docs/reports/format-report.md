@@ -1,14 +1,14 @@
 # Format & Lint Report
 
-Generated: 2026-12-08 · Tool: ruff 0.8.4 · Run from repository root (`/workspace`)
+Generated: 2026-12-08 · Tool: ruff 0.8.4 · Run from repository root (`/workspace`) with `--no-cache`
 
-## Lint (`ruff check .`)
+## Lint (`ruff check . --no-cache`)
 
-**No lint errors.** `ruff check .` reported "All checks passed!" (exit code 0), so there are no errors to break down by rule.
+**No lint errors.** `ruff check . --no-cache` reported "All checks passed!" (exit code 0), so there are no errors to break down by rule.
 
-## Formatting (`ruff format --check .`)
+## Formatting (`ruff format --check . --no-cache`)
 
-`ruff format --check .` exited with code 1.
+`ruff format --check . --no-cache` exited with code 1.
 
 | Status | Files |
 |---|---|
