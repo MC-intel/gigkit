@@ -1,0 +1,3 @@
+Template: python-script
+Defect report: running with --top 0 is accepted and writes a summary with an empty word list.
+The plan is pre-approved by the owner for this run.

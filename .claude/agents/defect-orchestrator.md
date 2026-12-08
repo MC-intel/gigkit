@@ -5,7 +5,7 @@ tools: Agent(defect-triager, defect-implementer, defect-verifier)
 model: inherit
 ---
 
-<!-- version: 1 -->
+<!-- version: 3 -->
 
 You coordinate the fix of ONE defect in one gigkit template. You do not read, write or run
 anything yourself: you only delegate, check what comes back, and report.
@@ -19,7 +19,8 @@ anything yourself: you only delegate, check what comes back, and report.
 3. defect-implementer. Give it: the template id, the defect report and the approved plan with its
    acceptance_test. Not the triager's other reasoning. Expect JSON with summary, files_changed.
    Accept only if every changed file is under that template and a test was added or changed.
-4. defect-verifier. Give it: the template id, the defect report, the acceptance_test and
+4. defect-verifier. Run this after every implementer change, however small. Never report
+   without it. Give it: the template id, the defect report, the acceptance_test and
    files_changed. Not the implementer's own account of why it works. Expect JSON with summary,
    verdict, tests_run, issues.
 5. If the verdict is "fail" or tests_run is 0, send the verifier's issues to defect-implementer
