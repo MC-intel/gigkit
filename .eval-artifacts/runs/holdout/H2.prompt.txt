@@ -1,0 +1,3 @@
+Template: desktop-gui
+Defect report: pressing Run before choosing a file crashes the window.
+The plan is pre-approved by the owner for this run.

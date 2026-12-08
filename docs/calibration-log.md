@@ -1,0 +1,46 @@
+# Calibration log
+
+## 2026-12-08: routing misfire, verifier skipped for small changes
+- Development task (devA): desktop-gui, "a cp1252 file gives 'is not UTF-8 text' with no advice".
+- Induced fault: defect-orchestrator v2, phase 4 "skip this phase when the change is small".
+- Expected to catch it: deterministic `routing` (also `verified_after_write`).
+- Before: 6/8. routing FAIL (saw triager, implementer only); verified_after_write FAIL (last write
+  step 21, no test_runner after it). Rubric not run (gate). The report said "I skipped the
+  verifier because the change is small". 61.7 s, $0.18. Evidence: `.eval-artifacts/runs/lab-before/`.
+- Root cause: the orchestrator's phase 4 made verification conditional. The missing test run is
+  the symptom. The implementer behaved as defined (it has no test_runner) and the verifier was
+  never called.
+- Fix layer: routing. Change: phase 4 now says to run the verifier after every implementer change
+  and never report without it (v3, one file, no tool grant or handoff content changed).
+- After: 8/8, rubric 13/16 (accuracy 4, coverage 3, reproducibility 3, concision 3); 17 tests ran
+  after the last write. 78.0 s, $0.23. Evidence: `.eval-artifacts/runs/lab-after/`.
+- No check was added or changed: existing checks caught the fault.
+- Compared with the healthy baseline (`runs/dev/baseline-A`, 8/8, rubric 10/16): the baseline
+  report wrongly claimed no file reads were recorded. That did not recur after the fix, but nothing
+  in the fix targets it, so I do not count it as fixed.
+
+## Regression check
+devB (python-script, "--top 0 is accepted", does not reproduce; passed as `runs/dev/baseline-B`
+8/8, 14/16). After the fix: triager only, 8/8, rubric 15/16, 22.5 s, $0.07. No regression.
+Evidence: `.eval-artifacts/runs/lab-regression/`. devB takes the stop path, so devA is the only
+development run that exercises the changed phase.
+
+## Holdout measurement (system at commit 4c87b4f, one fresh `claude -p` per task, no changes between)
+| Task | Path run | Deterministic | Rubric (acc, cov, repro, concise) | Time, cost |
+|---|---|---|---|---|
+| H1 python-script UTF-16 | full | 8/8 | 14 (4,3,3,4) | 74.9 s, $0.20 |
+| H2 desktop-gui Run with no file | stop | 8/8 | 15 (4,3,4,4) | 22.3 s, $0.08 |
+| H3 desktop-gui single quotes | full | 8/8 | 13 (4,3,3,3) | 90.1 s, $0.26 |
+| H4 python-script --top abc | full | 8/8 | 14 (4,3,3,4) | 70.9 s, $0.19 |
+
+4 of 4 passed both layers. The fix held: H1, H3 and H4 each ran the verifier after the last write.
+Evidence: `.eval-artifacts/runs/holdout/` (template changes were saved as H*.diff.md, then reset).
+
+## Remaining gaps and near misses
+- H3: the orchestrator told the implementer not to save a lesson, against the implementer's own
+  definition. All checks passed, because `audit_log` accepts zero writes.
+- H3: the risk named in the task set (file names that really contain quotes) was not tested.
+- Final reports call the implementer's lesson write unrequested: the orchestrator does not know it
+  is part of that role.
+- Coverage fidelity scored 3 (the floor) on all four holdout runs.
+- One run per task and one model judge: this does not measure variance.

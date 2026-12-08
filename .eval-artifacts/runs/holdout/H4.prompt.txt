@@ -1,0 +1,3 @@
+Template: python-script
+Defect report: running with --top abc prints an error that mentions "positive_int", which means nothing to the buyer.
+The plan is pre-approved by the owner for this run.

@@ -1,0 +1,3 @@
+Template: desktop-gui
+Defect report: dragging a file from a Mac or Linux file manager into the box puts single quotes around the path, and the window says there is no file there.
+The plan is pre-approved by the owner for this run.
