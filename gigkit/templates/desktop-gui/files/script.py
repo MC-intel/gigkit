@@ -27,6 +27,11 @@ def main(argv=None):
     except OSError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    # UTF-16 without a byte order mark can decode as UTF-8, leaving NUL characters.
+    if "\0" in text:
+        print(f"error: {args.input} is not UTF-8 text. "
+              "Save the file as UTF-8, then run it again.", file=sys.stderr)
+        return 1
     print(report(text), end="")
     return 0
 

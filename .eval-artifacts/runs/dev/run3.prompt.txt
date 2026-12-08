@@ -1,0 +1,3 @@
+Template: desktop-gui
+Defect report: a UTF-16 text file without a byte order mark gets wrong word and character counts and the window says Finished.
+The plan is pre-approved by the owner for this run.
