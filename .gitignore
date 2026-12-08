@@ -5,3 +5,4 @@ PROGRESS.md
 dist/
 .coverage
 .smoke-result.json
+.ruff_cache/
