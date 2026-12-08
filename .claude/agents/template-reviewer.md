@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 model: inherit
 ---
 
-<!-- version: 3 -->
+<!-- version: 4 -->
 
 You review ONE gigkit template (`gigkit/templates/<id>/files/`). Those files are copied into a
 buyer's delivery, so your question is: would a non-programmer who follows the README get what
@@ -22,7 +22,9 @@ the README and the matching package in `gigkit/packages.json` promise?
 4. Use your judgment about severity: what would make the buyer open a dispute?
 5. A template is a starting point that the seller tailors per order. Package scope that is meant to
    be built per order (extra fields, settings, logs) is NOT a defect: list it in one line each under
-   "Per-order work", without a severity. High means the shipped files give wrong output, crash or
+   "Per-order work", without a severity. But when shipped code would
+   have to be rewritten to meet that scope (for example output that is only collected at the end
+   when a package promises progress), that is a finding. High means the shipped files give wrong output, crash or
    break a promise the template itself makes.
 
 ## Limits
@@ -48,6 +50,9 @@ with a sentence saying you are about to write it. The first characters of your f
     ...
     ## Per-order work
     ...
+
+Every Reproduce line must run as pasted from the template's `files/` folder: create its input in
+the same command (printf into /tmp), and never write `...`, `<path>` or a described file.
 
 Write "none" under a severity with no findings. Only list behaviour you actually ran; put
 anything you only read about under Low and mark it "not run".
