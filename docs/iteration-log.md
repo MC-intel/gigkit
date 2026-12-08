@@ -34,3 +34,26 @@ Fixed task prompt for the comparison runs: "Review the csv-automation template."
 - Root cause: v1 lists what "a successful result" contains but never says the final message must
   BE that report. In a headless run only the final message reaches the caller.
 - Fix for v2: add an output contract (final message is the report, fixed skeleton, no announcing).
+
+## template-reviewer Run 002 (agent v2, commit eeacac3)
+- Same prompt, same clone updated to v2.
+- Measurements: 35 s, 8 turns, 7 tool calls, USD 0.12, claude-sonnet-5-5. Report: 34 lines.
+- Gates: G1 held, G2 held.
+- Result: a full report arrived: 2 High, 2 Medium, 3 Low.
+- Verification (I reran each case on the host): encoding corruption (`ï»¿id,name,id`) confirmed;
+  UTF-16 garbage with exit 0 confirmed; semicolon file merged as one column confirmed; space before
+  a quoted value splits it confirmed; partial output on a bad `--report` path confirmed; `._a.csv`
+  stops the run confirmed; no totals in `report.txt` confirmed. Premium-scope item checked by reading.
+- Scores: Finding accuracy 4, Evidence 3 (commands name input files whose contents are only
+  described, so not copy-paste runnable), Buyer relevance 3 ("no totals" rated High is arguable;
+  the Premium-scope note is per-order work, not a template defect), Concision 3 = 13/16. PASS.
+- Improved: report delivered (4/16 -> 13/16), cost 0.18 -> 0.12, fewer turns (10 -> 8).
+- Not fixed: it still opened with "...I'm writing up the report now." before the report, which the
+  v2 contract forbids. This time it kept going.
+- Regressions: none seen. Limit: one run per version, so I cannot rule out that run 001 stopping
+  early was partly chance.
+- Follow-up work: the confirmed csv-automation bugs went on the project board.
+
+### Lesson for future agents (teacher/student)
+For an agent that runs headless, define the deliverable as the final message and give its shape.
+Describing "a successful result" is not enough: the run can end after the testing and before the report.
