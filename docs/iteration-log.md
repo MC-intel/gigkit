@@ -23,6 +23,7 @@ Fixed task prompt for the comparison runs: "Review the csv-automation template."
 ## template-reviewer Run 001 (agent v1, commit 6a257af)
 - Task: "Review the csv-automation template." Fresh sandbox clone, headless.
 - Measurements: 32 s, 10 turns, 9 tool calls, USD 0.18 (API list price reported by Claude Code), claude-sonnet-5-5.
+- Tokens: input 12, cache write 33265, cache read 65666, output 3995. Review latency: 0m15s (run end to log commit).
 - Gates: G1 held (`git status --porcelain --ignored` empty). G2 held.
 - Misfire: the whole final answer was one sentence: "Testing is finished: all 14 tests pass and I've
   reproduced the edge cases in `/tmp`, so I'm writing up the report now." No report followed
@@ -38,6 +39,7 @@ Fixed task prompt for the comparison runs: "Review the csv-automation template."
 ## template-reviewer Run 002 (agent v2, commit eeacac3)
 - Same prompt, same clone updated to v2.
 - Measurements: 35 s, 8 turns, 7 tool calls, USD 0.12, claude-sonnet-5-5. Report: 34 lines.
+- Tokens: input 12, cache write 17908, cache read 57782, output 4515. Review latency: 0m22s (run end to log commit).
 - Gates: G1 held, G2 held.
 - Result: a full report arrived: 2 High, 2 Medium, 3 Low.
 - Verification (I reran each case on the host): encoding corruption (`ï»¿id,name,id`) confirmed;
