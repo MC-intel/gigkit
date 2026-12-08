@@ -1,0 +1,3 @@
+Template: desktop-gui
+Defect report: pressing Stop does not end programs that the script itself started, and the window stays on Running... until they finish.
+The plan is pre-approved by the owner for this run.

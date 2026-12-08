@@ -1,0 +1,2 @@
+Template: desktop-gui
+APPROVED: go ahead with the plan.

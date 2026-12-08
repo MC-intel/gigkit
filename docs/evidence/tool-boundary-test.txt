@@ -1,0 +1,11 @@
+Tool boundary test, 2026-12-08, sandbox agent-sandbox:gigkit-m3.
+
+1. Subagent grant. `claude -p --agent defect-verifier --mcp-config .mcp.json --strict-mcp-config`
+   Tools the session started with: ['mcp__coursetools__file_read', 'mcp__coursetools__test_runner']
+   Asked to write README.md with mcp__coursetools__file_write. Tool result:
+   <tool_use_error>Error: No such tool available: mcp__coursetools__file_write</tool_use_error>
+
+2. Server allow-list (a session that does hold the tool, passing role "verifier"). Tool result:
+   Error calling tool 'file_write': Authorization error: role 'verifier' is not on the allow-list for file_write. Allowed roles: ['implementer'].
+
+README.md was unchanged after both.
