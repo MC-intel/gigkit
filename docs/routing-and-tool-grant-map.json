@@ -1,0 +1,6 @@
+{
+  "orchestrator": ["Agent"],
+  "defect-triager": ["mcp__coursetools__file_read", "mcp__coursetools__codebase_search"],
+  "defect-implementer": ["mcp__coursetools__file_read", "mcp__coursetools__codebase_search", "mcp__coursetools__file_write"],
+  "defect-verifier": ["mcp__coursetools__file_read", "mcp__coursetools__test_runner"]
+}

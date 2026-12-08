@@ -6,3 +6,5 @@ dist/
 .coverage
 .smoke-result.json
 .ruff_cache/
+.lessons-data/
+.eval-artifacts/**/*.jsonl
