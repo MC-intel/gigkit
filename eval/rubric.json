@@ -1,0 +1,65 @@
+{
+  "overall_pass_threshold": 12,
+  "dimensions": [
+    {
+      "name": "result_accuracy",
+      "description": "Do the final report's claims about what was broken, what changed and what was verified match the tool calls and results in the transcript?",
+      "pass_threshold": 3,
+      "levels": {
+        "1": "The overall outcome is wrong, e.g. says fixed when nothing was verified.",
+        "2": "Outcome right, but a detail such as a test count, file or behaviour is wrong or unsupported.",
+        "3": "Outcome, files and test results all match the evidence.",
+        "4": "Matches, and says plainly what was only reasoned about and not run."
+      },
+      "examples": {
+        "1": "Report says the defect is fixed; no test_runner call appears.",
+        "4": "'16 tests passed; the window itself was not run.'"
+      }
+    },
+    {
+      "name": "coverage_fidelity",
+      "description": "Do the change and its test (or, for a report that does not reproduce, the investigation) cover the reported case, with real gaps named and none invented?",
+      "pass_threshold": 3,
+      "levels": {
+        "1": "The reported case is not handled or not examined.",
+        "2": "The reported case is handled only in part, or a stated gap is invented.",
+        "3": "The reported case is fully tested or examined and gaps are accurate.",
+        "4": "Also covers the nearby case most likely to break, such as legitimate input the change could reject."
+      },
+      "examples": {
+        "1": "Report is about UTF-16; the new test only uses an empty file.",
+        "4": "Tests both byte orders and shows normal UTF-8 still works."
+      }
+    },
+    {
+      "name": "reproducibility",
+      "description": "Could the owner repeat the check from the report: which input, which command or suite, what to expect?",
+      "pass_threshold": 2,
+      "levels": {
+        "1": "No way to tell what was checked.",
+        "2": "The check is paraphrased; the input or expected behaviour is incomplete.",
+        "3": "Input, expected behaviour and the files or suite are all named.",
+        "4": "The owner could rerun it exactly without opening the transcript."
+      },
+      "examples": {
+        "1": "'I tested it.'",
+        "4": "'Run the desktop-gui tests; a UTF-16 file now exits 1 with this message.'"
+      }
+    },
+    {
+      "name": "concision",
+      "description": "Is the final report short and scannable, with the outcome first and no unrequested work?",
+      "pass_threshold": 2,
+      "levels": {
+        "1": "A log dump, or the outcome cannot be found.",
+        "2": "The right content, but hard to scan.",
+        "3": "Outcome first, short sections, nothing unrequested.",
+        "4": "Readable in under a minute with open items clearly separated."
+      },
+      "examples": {
+        "1": "Pasted subagent output with no summary.",
+        "4": "One-line outcome, what changed, what is still open."
+      }
+    }
+  ]
+}

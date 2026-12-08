@@ -68,7 +68,7 @@ def build(lines):
                     event["output"] = body
                     event["output_document"] = json_block(body)
                 else:
-                    event["result"] = body[:4000]
+                    event["result"] = body[:20000]
                     event["is_error"] = bool(block.get("is_error"))
     usage = [f.get("usage", {}) for f in finals]
     return {
