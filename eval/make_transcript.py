@@ -1,6 +1,6 @@
 """Turn a Claude Code stream-json log into the transcript the evaluation suites read.
 
-    python3 eval/make_transcript.py RUN.jsonl [--audit-before N]
+    python3 eval/make_transcript.py RUN.jsonl [--audit-before N] [--expected role,role]
 
 Writes RUN.json beside it, and RUN.log with the storage audit lines this run added.
 """
@@ -84,9 +84,16 @@ def main(argv):
     path = Path(argv[0])
     before = int(argv[argv.index("--audit-before") + 1]) if "--audit-before" in argv else 0
     transcript = build(path.read_text(encoding="utf-8").splitlines())
+    prompt = path.with_suffix(".prompt.txt")
+    if prompt.exists():  # "Template: <id>" and "Expected: a,b" lines are the run's declared task
+        for line in prompt.read_text(encoding="utf-8").splitlines():
+            if line.startswith("Template: "):
+                transcript["template"] = line.split(": ", 1)[1].strip()
     if transcript["cost_usd"] is None:
         print(f"error: {path} has no result line", file=sys.stderr)
         return 1
+    if "--expected" in argv:
+        transcript["expected_path"] = argv[argv.index("--expected") + 1].split(",")
     audit = AUDIT.read_text(encoding="utf-8").splitlines()[before:] if AUDIT.exists() else []
     path.with_suffix(".json").write_text(json.dumps(transcript, indent=1), encoding="utf-8")
     path.with_suffix(".log").write_text("".join(a + "\n" for a in audit), encoding="utf-8")
