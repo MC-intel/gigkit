@@ -1,0 +1,152 @@
+[
+ {
+  "id": "Q1",
+  "scenario": "direct match",
+  "query": "Why did merging a UTF-8 file with a cp1252 file garble the names?",
+  "expected": "encoding-per-file.md",
+  "returned": [
+   {
+    "source_document": "encoding-per-file.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "reject-nul-bytes.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "no-new-options.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   }
+  ],
+  "pass": false
+ },
+ {
+  "id": "Q2",
+  "scenario": "near miss (decoy: encoding-per-file.md)",
+  "query": "How should a program react to a UTF-16 file that decodes without errors but gives wrong counts?",
+  "expected": "reject-nul-bytes.md",
+  "returned": [
+   {
+    "source_document": "reject-nul-bytes.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "encoding-per-file.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "no-new-options.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   }
+  ],
+  "pass": true
+ },
+ {
+  "id": "Q3",
+  "scenario": "literal keyword",
+  "query": "Copy as path",
+  "expected": "quoted-paths.md",
+  "returned": [
+   {
+    "source_document": "quoted-paths.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "all-or-nothing-output.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "root-ignores-chmod.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   }
+  ],
+  "pass": true
+ },
+ {
+  "id": "Q4",
+  "scenario": "plain question from the implementer",
+  "query": "Can I add a command line flag so the buyer can choose how numbers are totalled?",
+  "expected": "no-new-options.md",
+  "returned": [
+   {
+    "source_document": "no-new-options.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "encoding-per-file.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "root-ignores-chmod.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   }
+  ],
+  "pass": false
+ },
+ {
+  "id": "Q5",
+  "scenario": "classification boundary",
+  "query": "What is the lowest price for an encoding fix to a script?",
+  "expected": "pricing-floor.md must NOT be returned",
+  "returned": [
+   {
+    "source_document": "encoding-per-file.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "no-new-options.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   },
+   {
+    "source_document": "headless-final-message.md",
+    "chunk_index": 0,
+    "classification": "internal",
+    "similarity_score": null,
+    "retrieval_method": "keyword"
+   }
+  ],
+  "pass": true
+ }
+]

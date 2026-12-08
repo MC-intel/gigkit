@@ -24,3 +24,17 @@ file_write only under gigkit/templates/; file tools refuse .git, .lessons-data, 
 .eval-artifacts, eval, mcp and the holdout set; each tool has a role allow-list. The role is a
 parameter the agent supplies, so the allow-list is a second check, not an identity check. The real
 boundary is the `tools:` line of each agent definition.
+
+## Storage and retrieval access (Module 3.2)
+
+| Role | Retrieval | Storage | Ceiling | Why |
+|---|---|---|---|---|
+| defect-orchestrator | none | none | n/a | it only delegates; lessons it never sees cannot leak into handoffs |
+| defect-triager | retrieve | none | internal | needs prior lessons before choosing an approach; nothing to record yet |
+| defect-implementer | none | write_entry only | writes: public or internal | records what it learned; no read, update or delete, so it cannot rewrite earlier lessons |
+| defect-verifier | retrieve | none | internal | judges the change against prior lessons; must not add the evidence it judges by |
+
+Enforcement: the `tools:` line of each agent; the retrieval server caps every caller at
+RETRIEVAL_MAX_CEILING=internal whatever ceiling it asks for; the storage server rejects
+confidential or secret writes and logs each write; coursetools refuses to read .memory/reference
+and .lessons-data, so no role can go around the servers.
