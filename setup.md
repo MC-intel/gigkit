@@ -78,3 +78,16 @@ volume. `.dockerignore` keeps the build context to `docker/`.
 - Any container that mounts `claude-auth` can use the stored login.
 - `npm install -g @anthropic-ai/claude-code` and the apt packages are not pinned, so a rebuild
   can pull a different version.
+
+## Memory: keep knowledge and reference read only
+
+The agent runs as root, so `chmod` does not stop it. Mount the two folders read only:
+
+    docker run -it --rm \
+      -v "${PWD}:/workspace" \
+      -v "${PWD}/.memory/knowledge:/workspace/.memory/knowledge:ro" \
+      -v "${PWD}/.memory/reference:/workspace/.memory/reference:ro" \
+      -v "claude-auth:/claude-auth" \
+      agent-sandbox:gigkit
+
+Check: `touch .memory/knowledge/x` must fail with "Read-only file system".
