@@ -28,23 +28,46 @@ Linux:
     python3 merge_csv.py sample
 
 This writes `output/merged.csv` (the data) and `output/report.txt` (what was read, removed and
-written). Running it again replaces both.
+written). Running it again replaces both. If a run stops with an error, results from an earlier
+run stay as they were, so do not mistake them for new ones.
 
 ## Use your own files
 Give a folder of `.csv` files, or list the files one by one, in place of `sample`. Put quotes
 around a path that has spaces. Files are merged in the order given; inside a folder, in name
-order. Every file needs a header row as its first line.
+order. Every file needs a header row as its first line. Hidden `._` files that a Mac adds to
+folders are skipped, and the report lists them.
 
 Options:
 
 - `-o FILE` and `--report FILE` choose where to write the results.
 - `--delimiter ";"` for files separated by semicolons (`--delimiter tab` for tabs). The merged
   file uses the same separator.
-- `--encoding cp1252` if you are told a file is not UTF-8 (common for files saved by Excel).
+- `--encoding cp1252` for older Western European Excel files that are not UTF-8. It is used only
+  for the files that are not UTF-8. With the wrong encoding, letters come out wrong without any
+  warning, so check names with accents. Saving the file as "CSV UTF-8" is safer.
 - `--help` shows all options.
 
-The program stops with a message, without writing results, if a file cannot be merged safely:
-for example a value in a column that has no header, or the same column name twice.
+The program stops with a message, without writing results, if it finds a file it cannot merge:
+for example a value in a column that has no header, or the same column name twice. It also stops
+if a result cannot be saved, for example because it is read-only or open in a program that locks
+it.
+
+If a message says a file is not UTF-8, is UTF-16 or mixes encodings, open it in your
+spreadsheet program, save a copy as "CSV UTF-8", and use the copy. Check dates, long numbers and codes that start with 0:
+a spreadsheet program may change them when saving. The report shows how each file was read.
+
+## Check your result
+The program does not notice these two problems. It can finish normally with wrong results.
+
+- **Wrong separator.** All files in one run must use the same one. A file whose separator does
+  not match (comma, or the one given with `--delimiter`) can end up as a single column.
+- **A space between the separator and a quote**, as in `1, "red, large"`. The quote marks stay
+  in the value, and a value with a comma inside can be split in two. Remove that space in the
+  original file.
+
+Either problem can also stop the run with a message about a column without a header.
+
+Open `merged.csv` and check that the columns and a few rows look right.
 
 ## Check that it works
 Windows: `py -m unittest discover -s tests -v`
