@@ -18,6 +18,8 @@ EMBEDDING_MODEL = os.getenv("RETRIEVAL_EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 EMBEDDING_DIM = 384
 SIMILARITY_THRESHOLD = float(os.getenv("RETRIEVAL_SIMILARITY_THRESHOLD", "0.65"))
 DEFAULT_CEILING = "internal"
+# The highest ceiling any caller can get from this server, whatever it asks for.
+MAX_CEILING = os.getenv("RETRIEVAL_MAX_CEILING", "internal")
 PROJECT_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]+$")
 
 # Ordered from least to most sensitive. A value's index is its sensitivity rank.
@@ -281,7 +283,7 @@ def retrieve(
 
     filters = metadata_filters or {}
     validate_metadata_filters(filters)
-    ceiling_rank = rank(classification_ceiling)
+    ceiling_rank = min(rank(classification_ceiling), rank(MAX_CEILING))
     pool_size = max(top_k * 5, 20)
     query_vector = sqlite_vec.serialize_float32(embed(query))
 

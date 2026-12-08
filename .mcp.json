@@ -1,5 +1,7 @@
 {
   "mcpServers": {
-    "coursetools": { "command": "python3", "args": ["mcp/coursetools_server.py"] }
+    "coursetools": { "command": "python3", "args": ["mcp/coursetools_server.py"] },
+    "storage": { "type": "http", "url": "http://127.0.0.1:8001/mcp" },
+    "retrieval": { "type": "http", "url": "http://127.0.0.1:8002/mcp" }
   }
 }

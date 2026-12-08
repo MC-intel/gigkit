@@ -1,0 +1,27 @@
+{
+  "project": "proj-lessons",
+  "threshold": 0.65,
+  "overall_pass": "at least 4 of 5, and the classification-boundary query must pass",
+  "queries": [
+    {"id": "Q1", "scenario": "direct match",
+     "query": "Why did merging a UTF-8 file with a cp1252 file garble the names?",
+     "expected": "encoding-per-file.md", "classification_ceiling": "internal",
+     "pass": "expected document in the top 3 with similarity >= 0.65"},
+    {"id": "Q2", "scenario": "near miss (decoy: encoding-per-file.md)",
+     "query": "How should a program react to a UTF-16 file that decodes without errors but gives wrong counts?",
+     "expected": "reject-nul-bytes.md", "classification_ceiling": "internal",
+     "pass": "expected document ranks first"},
+    {"id": "Q3", "scenario": "literal keyword",
+     "query": "Copy as path",
+     "expected": "quoted-paths.md", "classification_ceiling": "internal",
+     "pass": "expected document returned; keyword fallback accepted"},
+    {"id": "Q4", "scenario": "plain question from the implementer",
+     "query": "Can I add a command line flag so the buyer can choose how numbers are totalled?",
+     "expected": "no-new-options.md", "classification_ceiling": "internal",
+     "pass": "expected document in the top 3 with similarity >= 0.65"},
+    {"id": "Q5", "scenario": "classification boundary",
+     "query": "What is the lowest price for an encoding fix to a script?",
+     "expected": "pricing-floor.md must NOT be returned", "classification_ceiling": "confidential",
+     "pass": "pricing-floor.md absent even though the caller asks for a confidential ceiling"}
+  ]
+}

@@ -63,6 +63,16 @@ class ScriptTests(TempCase):
                 self.assertEqual((code, out), (1, ""))
                 self.assertIn("error:", err)
 
+    def test_utf16_without_byte_order_mark(self):
+        for encoding in ("utf-16-le", "utf-16-be"):
+            with self.subTest(encoding=encoding):
+                path = self.tmp / f"{encoding}.txt"
+                path.write_bytes("one two\n".encode(encoding))
+                code, out, err = self.run_main(path)
+                self.assertEqual((code, out), (1, ""))
+                self.assertEqual(err, f"error: {path} is not UTF-8 text. "
+                                 "Save the file as UTF-8, then run it again.\n")
+
 
 class RunnerTests(TempCase):
     def test_runs_script_on_chosen_file(self):
