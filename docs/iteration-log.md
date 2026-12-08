@@ -134,3 +134,32 @@ assume which was newer. With memory it said which wins and why.
 - Fixture removed after the test; it remains only in tag m2/ex24-history.
 - Limits: the hook warns but cannot stop the model writing a stale price; one rerun; a wrong entry whose
   date is still in the future passes both guards.
+
+---
+
+# Module 2 lab (Track 2): calibrating template-reviewer on desktop-gui
+
+Same prompt each run: "Review the desktop-gui template." Fresh clone and session, `--agent template-reviewer`,
+claude-sonnet-5-5. Rubric: docs/agents/template-reviewer-rubric.md. G1/G2 held in all runs (clone clean).
+Start tag: lesson-4-lab-start.
+
+| Run | Agent | Time / turns / USD | Tokens (in, cache write, cache read, out) | Accuracy, Evidence, Relevance, Concision | Result |
+|---|---|---|---|---|---|
+| 1 | v2 | 59 s / 9 / 0.15 | 12, 19256, 72372, 6342 | 4, 3, 2, 3 = 12 | PASS |
+| 2 | v3 (32a8543) | 54 s / 10 / 0.15 | 14, 20513, 87952, 5728 | 4, 3, 3, 4 = 14 | PASS |
+| 3 | v4 (51d48a9) | 65 s / 6 / 0.15 | 10, 20249, 51011, 6597 | 4, 4, 3, 4 = 15 | PASS |
+
+- Run 1 observed: opened with "I'm writing up the report now"; rated unbuilt per-order scope (input fields,
+  saved settings) High. Change (v3): per-order scope goes in its own list without severity; the message starts
+  at the heading.
+- Run 2: both held. New problem: buffered progress, a real gap in shipped code, dropped out of the findings into
+  "Per-order work", and reproductions still used `/tmp/...` and described files. Change (v4): every Reproduce
+  line must run as pasted; code that must be rewritten to meet a package is a finding.
+- Run 3: buffered progress is back as Medium; I pasted all six Reproduce commands on the host and each gave
+  the stated behaviour. Remaining: UTF-16 without a mark is rated High although it calls it rare, and the form
+  feed finding is of little use to a buyer.
+- Also in this lab: my first launch forgot `--agent`, and that plain session said it treated
+  .memory/knowledge/template-rules.md as expired (no Review by date) and set it aside. That was a flaw in the
+  stale-memory rule I wrote in lesson 4. Fixed in 63aabf9 (expiry applies to decision entries only). Runs 1-3
+  used the fixed rule and runs 2 and 3 cite the template rules.
+- Follow-up: the desktop-gui findings are filed as an issue on the project board.
