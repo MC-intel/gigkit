@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP  # mcp 2.x removed mcp.server.fastmcp
 
 SERVER_NAME = "coursetools"
 mcp = FastMCP(SERVER_NAME)
