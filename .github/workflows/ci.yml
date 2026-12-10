@@ -15,7 +15,6 @@ jobs:
     name: Policy Test Suite
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: change-type-check
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,14 +36,13 @@ jobs:
     name: Evaluation Harness
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: change-type-check
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - id: harness
-        if: needs.change-type-check.outputs.agent-affecting == 'true'
+        if: true
         run: |
           python3 -B -m unittest discover -s tests
           for t in gigkit/templates/*/files; do
@@ -70,7 +68,6 @@ jobs:
     name: Agent Code Review
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: change-type-check
     if: github.event_name == 'pull_request'
     continue-on-error: true
     steps:
@@ -121,7 +118,7 @@ jobs:
     name: Audit Trail
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [change-type-check, policy-gate, eval-gate, agent-review, pipeline-integrity]
+    needs: [policy-gate, eval-gate, agent-review, pipeline-integrity]
     if: always()
     permissions:
       contents: read
@@ -136,7 +133,7 @@ jobs:
       - env:
           NEEDS_JSON: ${{ toJSON(needs) }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          CHANGED_FILES: ${{ needs.change-type-check.outputs.changed-files }}
+          CHANGED_FILES: ''
         run: |
           python3 scripts/build-audit-trail.py ci-artifacts
           cat ci-audit-summary.md >> "$GITHUB_STEP_SUMMARY"
