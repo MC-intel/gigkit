@@ -1,0 +1,182 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # classifier: decides which later steps run
+  change-type-check:
+    name: Change Classifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      agent-affecting: ${{ steps.classify.outputs.agent-affecting }}
+      changed-files: ${{ steps.classify.outputs.changed-files }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: classify
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          CHANGED=$(git diff --name-only "$BASE" HEAD 2>/dev/null || git ls-files)
+          echo "changed-files=$(echo $CHANGED)" >> "$GITHUB_OUTPUT"
+          if echo "$CHANGED" | grep -qE '^(\.claude/|mcp/|eval/|scripts/|gigkit/templates/|\.memory/|\.github/|CLAUDE\.md|docs/governance-policy\.md|docs/routing-and-tool-grant-map)'; then
+            echo "agent-affecting=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "agent-affecting=false" >> "$GITHUB_OUTPUT"
+          fi
+          python3 scripts/ci_report.py change-type-check pass "$(echo $CHANGED | wc -w) changed file(s)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: change-type-check-report
+          path: ci-artifacts/
+
+  # gating, permanent
+  policy-gate:
+    name: Policy Test Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: change-type-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest==8.3.4
+      - id: tests
+        run: python -m pytest eval/test_policy.py -v
+      - if: always()
+        run: python3 scripts/ci_report.py policy-gate ${{ steps.tests.outcome == 'success' && 'pass' || 'fail' }} "eval/test_policy.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: policy-gate-report
+          path: ci-artifacts/
+
+  # gating, conditional on the classifier
+  eval-gate:
+    name: Evaluation Harness
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: change-type-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: harness
+        if: needs.change-type-check.outputs.agent-affecting == 'true'
+        run: |
+          python3 -B -m unittest discover -s tests
+          for t in gigkit/templates/*/files; do
+            [ -d "$t/tests" ] && (cd "$t" && python3 -B -m unittest discover -s tests)
+          done
+          for run in dev/baseline-A dev/baseline-B holdout/H1 holdout/H2 holdout/H3 holdout/H4 lab-after/devA; do
+            python3 eval/test_deterministic.py .eval-artifacts/runs/$run.json
+          done
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.harness.outcome }}
+        run: |
+          case "$OUTCOME" in success) s=pass;; skipped) s=not_triggered;; *) s=fail;; esac
+          python3 scripts/ci_report.py eval-gate $s "unit tests, template tests, deterministic checks on saved runs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-gate-report
+          path: ci-artifacts/
+
+  # advisory: never a required check
+  agent-review:
+    name: Agent Code Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: change-type-check
+    if: github.event_name == 'pull_request'
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          REVIEWER_ANTHROPIC_API_KEY: ${{ secrets.REVIEWER_ANTHROPIC_API_KEY }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/run-reviewer.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-review-report
+          path: ci-artifacts/
+
+  # gating, permanent: watches this file. No needs, so no other job can skip it.
+  pipeline-integrity:
+    name: Pipeline Integrity Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml==6.0.2
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # On a pull request use the base branch's checker, so the same PR cannot soften it.
+          checker=scripts/check-pipeline-integrity.py
+          if [ -n "$BASE" ] && git show "$BASE:$checker" > /tmp/base-checker.py 2>/dev/null; then
+            checker=/tmp/base-checker.py
+          fi
+          echo "checker: $checker"
+          python3 "$checker"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pipeline-integrity-report
+          path: ci-artifacts/
+
+  # required evidence: always runs
+  audit-trail:
+    name: Audit Trail
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [change-type-check, policy-gate, eval-gate, agent-review, pipeline-integrity]
+    if: always()
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: ci-artifacts
+          pattern: "*-report"
+          merge-multiple: true
+      - env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ needs.change-type-check.outputs.changed-files }}
+        run: |
+          python3 scripts/build-audit-trail.py ci-artifacts
+          cat ci-audit-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-trail
+          path: ci-audit-trail-*.json
+          retention-days: 90
+          if-no-files-found: error
+      - if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment ${{ github.event.pull_request.number }} --body-file ci-audit-summary.md

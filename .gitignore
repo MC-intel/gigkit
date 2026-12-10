@@ -9,3 +9,5 @@ dist/
 .lessons-data/
 .eval-artifacts/**/*.jsonl
 logs/
+ci-artifacts/
+ci-audit-*
