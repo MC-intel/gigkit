@@ -28,3 +28,16 @@ excerpt before relying on it and cite it.
 ## Next fix (at the server or corpus, not the key)
 Calibrate the floor for this embedding model on a larger query set (about 0.45 would separate
 these), or write each lesson with a symptom sentence in the words a developer would use.
+
+## 2026-12-10: floor lowered to 0.45
+Four queries (Q6-Q9, docs/retrieval-ground-truth-v2.json) were written and committed before running.
+A pass needs the expected document in the top 3 with a vector score at or above the floor (Q5: the
+confidential document absent).
+
+| Floor | Pass | Failing |
+|---|---|---|
+| 0.65 (old) | 3/9 | Q1, Q4, Q6, Q7, Q8, Q9: every query fell back to keyword search |
+| 0.45 (new) | 7/9 | Q4 (best score 0.446) and Q9: keyword fallback still returns the right document |
+
+I did not lower it further to catch Q4: that would be tuning to the answer key. The corpus is only
+8 documents, so these numbers are weak evidence.

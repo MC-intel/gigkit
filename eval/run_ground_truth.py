@@ -5,6 +5,7 @@
 
 import asyncio
 import json
+import os
 import sys
 
 from fastmcp import Client
@@ -26,7 +27,8 @@ def judge(query, results, threshold):
 
 
 async def main(out):
-    truth = json.load(open("docs/retrieval-ground-truth.json"))
+    truth = json.load(open(sys.argv[2] if len(sys.argv) > 2 else "docs/retrieval-ground-truth.json"))
+    truth["threshold"] = float(os.getenv("RETRIEVAL_SIMILARITY_THRESHOLD", truth["threshold"]))
     record = []
     async with Client(URL) as client:
         for query in truth["queries"]:

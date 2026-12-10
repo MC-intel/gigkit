@@ -54,6 +54,13 @@ class ScriptTests(TempCase):
         self.assertEqual(script.report("one two\nthree\n"),
                          "Lines: 2\nWords: 3\nCharacters: 14\n")
 
+    def test_only_cr_lf_and_crlf_end_a_line(self):
+        path = self.tmp / "form_feed.txt"
+        path.write_bytes(b"a\r\nb\rc\x0cd\n")
+        code, out, err = self.run_main(path)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(out, "Lines: 3\nWords: 4\nCharacters: 8\n")
+
     def test_bad_input(self):
         latin = self.tmp / "latin.txt"
         latin.write_bytes(b"caf\xe9")
@@ -68,6 +75,16 @@ class ScriptTests(TempCase):
             with self.subTest(encoding=encoding):
                 path = self.tmp / f"{encoding}.txt"
                 path.write_bytes("one two\n".encode(encoding))
+                code, out, err = self.run_main(path)
+                self.assertEqual((code, out), (1, ""))
+                self.assertEqual(err, f"error: {path} is not UTF-8 text. "
+                                 "Save the file as UTF-8, then run it again.\n")
+
+    def test_utf16_with_byte_order_mark(self):
+        for bom, encoding in ((b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be")):
+            with self.subTest(encoding=encoding):
+                path = self.tmp / f"bom-{encoding}.txt"
+                path.write_bytes(bom + "one two\n".encode(encoding))
                 code, out, err = self.run_main(path)
                 self.assertEqual((code, out), (1, ""))
                 self.assertEqual(err, f"error: {path} is not UTF-8 text. "

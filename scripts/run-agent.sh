@@ -36,7 +36,8 @@ esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$ROOT/logs"
-ARGS=(run --rm -i -e IS_SANDBOX=1 -e "AGENT_ROLE=$ROLE"
+TTY=(); [ -t 0 ] && [ -t 1 ] && TTY=(-t)
+ARGS=(run --rm -i "${TTY[@]}" -e IS_SANDBOX=1 -e "AGENT_ROLE=$ROLE"
       -e "DENIED_SKILLS=${DENIED_SKILLS[*]}"
       -e "STORAGE_AUDIT_PATH=/logs/storage-audit-log.jsonl"
       -e "RETRIEVAL_AUDIT_PATH=/logs/retrieval-audit-log.jsonl"
@@ -58,7 +59,24 @@ if [ "${1:-}" = "claude" ] && [ "${#DENIED_SKILLS[@]}" -gt 0 ]; then
   for skill in "${DENIED_SKILLS[@]}"; do set -- "$@" "--disallowedTools=Skill($skill)"; done
 fi
 
+# Network: no route out except the proxy, which only reaches the model API.
+# OPEN_NETWORK=1 is for installing a checking tool such as the MCP Inspector, never for agent work.
+NETWORK=open
+if [ "${OPEN_NETWORK:-0}" != "1" ]; then
+  NETWORK=model-api-only
+  ARGS+=(--network gigkit-egress -e HTTPS_PROXY=http://gigkit-proxy:8888
+         -e HTTP_PROXY=http://gigkit-proxy:8888 -e NO_PROXY=127.0.0.1,localhost)
+fi
+
 MEMORY_STATE=$([ "$MOUNT_MEMORY" -eq 1 ] && echo mounted || echo omitted)
-echo "Launching '$ROLE': image=$IMAGE, workspace=$WORKSPACE_MODE, memory=$MEMORY_STATE" >&2
+echo "Launching '$ROLE': image=$IMAGE, workspace=$WORKSPACE_MODE, memory=$MEMORY_STATE, network=$NETWORK" >&2
 if [ "$PRINT" -eq 1 ]; then printf '%s\n' "${ARGS[@]}" "$IMAGE" "$@"; exit 0; fi
+if [ "$NETWORK" = "model-api-only" ]; then
+  docker network inspect gigkit-egress >/dev/null 2>&1 || docker network create --internal gigkit-egress >/dev/null
+  if [ "$(docker inspect -f '{{.State.Running}}' gigkit-proxy 2>/dev/null)" != "true" ]; then
+    docker rm -f gigkit-proxy >/dev/null 2>&1 || true
+    docker run -d --name gigkit-proxy --entrypoint python3 -v "$ROOT/scripts/egress-proxy.py:/proxy.py:ro" "$IMAGE" -u /proxy.py >/dev/null
+    docker network connect gigkit-egress gigkit-proxy
+  fi
+fi
 exec docker "${ARGS[@]}" "$IMAGE" "$@"

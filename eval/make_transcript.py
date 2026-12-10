@@ -6,11 +6,12 @@ Writes RUN.json beside it, and RUN.log with the storage audit lines this run add
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
-AUDIT = Path(".lessons-data/storage-audit.log")
+AUDIT = Path(os.getenv("STORAGE_AUDIT_PATH", ".lessons-data/storage-audit.log"))
 
 
 def text_of(content):

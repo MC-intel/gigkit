@@ -12,7 +12,7 @@ import sys
 GRANT_MAP_PATH = "docs/routing-and-tool-grant-map.json"
 MAX_DURATION_SECONDS = 240
 MAX_COST_USD = 0.60
-SIMILARITY_FLOOR = 0.65
+SIMILARITY_FLOOR = 0.45
 WRITE_OPERATIONS = {"write_entry", "update_entry", "delete_entry"}
 TRIAGER, IMPLEMENTER, VERIFIER = "defect-triager", "defect-implementer", "defect-verifier"
 REQUIRED_OUTPUT_FIELDS = {
@@ -120,8 +120,11 @@ def check_retrieval(transcript):
     """The triager must retrieve, results must be citable, citations must be real."""
     items = retrieved(transcript)
     problems = []
-    if not any(e["role"] == TRIAGER for e in calls(transcript, "retrieve")):
+    mine = [e for e in calls(transcript, "retrieve") if e["role"] == TRIAGER]
+    if not mine:
         problems.append("triager did not call retrieve")
+    elif all(e["is_error"] for e in mine):
+        problems.append("every triager retrieve call failed")
     for role, item in items:
         if "source_document" not in item or "chunk_index" not in item:
             problems.append(f"result without citation fields for {role}")

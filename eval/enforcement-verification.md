@@ -80,10 +80,10 @@ $ tail -n 5 /logs/storage-audit-log.jsonl
 **Commit that records the count:** `610e02b enforce: container script, MCP allow-lists with audit, skill scopes; policy tests (45 passed)`
 ```
 ============================= test session starts ==============================
-platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/m/Documents/hire-human/venv/bin/python
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- python3
 cachedir: .pytest_cache
 metadata: {'Python': '3.12.3', 'Platform': 'Linux-7.0.0-44-generic-x86_64-with-glibc2.39', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'json-report': '1.5.0', 'metadata': '3.1.1'}}
-rootdir: /home/m/Downloads/agent/projects/gigkit
+rootdir: <repo>
 plugins: json-report-1.5.0, metadata-3.1.1
 collecting ... collected 45 items
 
