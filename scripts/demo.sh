@@ -14,4 +14,4 @@ mkdir -p logs; printf '%s' "$PROMPT" > logs/demo-prompt.txt
 echo "== boundaries"
 scripts/run-agent.sh delivery-note-writer bash -c 'touch /workspace/x 2>&1; ls -d /memory 2>&1; curl -sS -m 10 https://example.com 2>&1 | head -1'
 echo "== workflow"
-scripts/run-agent.sh orchestrator bash -c "scripts/mcp-up.sh && eval/run_task.sh demo run \"\$(cat logs/demo-prompt.txt)\" && python3 eval/test_deterministic.py .eval-artifacts/runs/demo/run.json; code=\$?; chown -R $(id -u):$(id -g) /workspace /logs; exit \$code"
+scripts/run-agent.sh orchestrator bash -c "scripts/mcp-up.sh && eval/run_task.sh demo run \"\$(cat logs/demo-prompt.txt)\" && python3 eval/test_deterministic.py .eval-artifacts/runs/demo/run.json; code=\$?; chown -R $(id -u):$(id -g) /workspace /logs 2>/dev/null; exit \$code"
