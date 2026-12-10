@@ -5,6 +5,29 @@ Why: gigs are listed on Fiverr, Upwork and Contra, but nothing covers the step a
 arrives. gigkit drafts the scope and price reply, scaffolds the work, checks it for leaks and
 failures, and builds the zip the buyer gets. It never sends anything: the owner approves and sends.
 
+## Agent workflow quick start (under 15 minutes)
+Needs: Linux or macOS, Docker, git, a Claude subscription or API login. No Python packages on the host.
+
+    git clone https://github.com/MC-intel/gigkit.git && cd gigkit
+    docker build -t agent-sandbox:gigkit .                        # about 3.5 minutes for both images
+    docker build -t agent-sandbox:gigkit-m3 -f docker/Dockerfile.m3 docker
+    OPEN_NETWORK=1 scripts/run-agent.sh orchestrator claude        # once: log in with /login, then exit
+    scripts/demo.sh                                                # boundaries, one defect run, checks
+
+The first run of `scripts/run-agent.sh` needs a terminal login because the model credential is kept
+in the Docker volume `claude-auth`, never in the repository. Environment variables: `AGENT_IMAGE`,
+`MEMORY_VOLUME`, `OPEN_NETWORK`, `RUN_TIMEOUT`, `MAX_BUDGET_USD`, `RETRIES`.
+
+`demo.sh` should end with `8/8 deterministic checks passed`. If the defect is already fixed in your
+copy, the triager reports it does not reproduce and the routing check fails: pass your own defect as
+`scripts/demo.sh "Template: <id>\nDefect: ..."`.
+
+Parallel sessions: use one clone or `git worktree` per session; containers share nothing but the
+login and, for write roles, the memory volume.
+
+Troubleshooting and incidents: [docs/capstone/runbook.md](docs/capstone/runbook.md).
+Design: [docs/capstone/architecture.md](docs/capstone/architecture.md).
+
 ## Usage
 Run from the repo root with `python3 -m gigkit`, or from anywhere with `bin/gigkit`.
 

@@ -23,3 +23,6 @@
       |
       v
     HUMAN CHECKPOINT 2: owner reviews the diff, commits, updates the board
+
+Roles as the course names them: triager = planner, implementer, verifier = tester and reviewer of the change;
+template-reviewer and delivery-note-writer run on their own. Full picture: docs/capstone/architecture.md.

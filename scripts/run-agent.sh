@@ -36,7 +36,8 @@ esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$ROOT/logs"
-ARGS=(run --rm -i -e IS_SANDBOX=1 -e "AGENT_ROLE=$ROLE"
+TTY=(); [ -t 0 ] && [ -t 1 ] && TTY=(-t)
+ARGS=(run --rm -i "${TTY[@]}" -e IS_SANDBOX=1 -e "AGENT_ROLE=$ROLE"
       -e "DENIED_SKILLS=${DENIED_SKILLS[*]}"
       -e "STORAGE_AUDIT_PATH=/logs/storage-audit-log.jsonl"
       -e "RETRIEVAL_AUDIT_PATH=/logs/retrieval-audit-log.jsonl"

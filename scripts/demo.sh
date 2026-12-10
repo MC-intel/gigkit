@@ -7,7 +7,8 @@ command -v docker >/dev/null || { echo "Docker is required"; exit 1; }
 docker image inspect agent-sandbox:gigkit-m3 >/dev/null 2>&1 || {
   docker build -t agent-sandbox:gigkit .
   docker build -t agent-sandbox:gigkit-m3 -f docker/Dockerfile.m3 docker; }
-PROMPT=${1:-'Template: desktop-gui
+PROMPT=${1:+$(printf '%b' "$1")}
+PROMPT=${PROMPT:-'Template: desktop-gui
 Defect: a form feed character in the text file is counted as a new line. Expected: only real line endings (CR, LF, CRLF) start a new line.
 The plan is pre-approved by the owner.'}
 mkdir -p logs; printf '%s' "$PROMPT" > logs/demo-prompt.txt
