@@ -152,7 +152,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: [change-type-check, policy-gate, eval-gate, agent-review, pipeline-integrity]
-    if: always()
     permissions:
       contents: read
       pull-requests: write
