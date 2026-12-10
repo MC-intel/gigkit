@@ -4,6 +4,7 @@ import argparse
 import os
 import re
 import sqlite3
+import sys
 from pathlib import Path
 from typing import Callable
 
@@ -12,6 +13,9 @@ from fastmcp import FastMCP
 from sentence_transformers import SentenceTransformer
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import policy  # noqa: E402
 
 REFERENCE_DIR = os.getenv("RETRIEVAL_REFERENCE_DIR", "/memory/reference")
 EMBEDDING_MODEL = os.getenv("RETRIEVAL_EMBEDDING_MODEL", "all-MiniLM-L6-v2")
@@ -28,6 +32,21 @@ FALLBACK_CLASSIFICATION = "secret"
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 mcp = FastMCP("retrieval")
+ALLOW = policy.load("retrieval")
+AUDIT_PATH = os.getenv("RETRIEVAL_AUDIT_PATH", "/memory/retrieval-audit.log")
+
+
+def _authorize(calling_role: str) -> tuple[str, str]:
+    return policy.authorize_retrieval(ALLOW, calling_role, AUDIT_PATH)
+
+
+def log_withheld(role: str, ceiling_rank: int, project_id: str, rows) -> None:
+    """Record which documents were held back from this caller by the ceiling."""
+    held = sorted({r["source_document"] for r in rows
+                   if r["project"] == project_id and rank(r["classification"]) > ceiling_rank})
+    if held:
+        policy.log_event(AUDIT_PATH, "classification_withheld", "retrieve", role,
+                         ceiling=CLASSIFICATION_ORDER[ceiling_rank], documents=held)
 
 
 def validate_project_id(project_id: str) -> None:
@@ -272,18 +291,20 @@ def retrieve(
     top_k: int = 3,
     classification_ceiling: str = DEFAULT_CEILING,
     metadata_filters: dict | None = None,
+    calling_role: str = "unknown",
 ) -> list[dict]:
     """Search the reference corpus by meaning within project and classification bounds."""
     if not isinstance(query, str) or not query.strip():
         raise ValueError("query must be a non-empty string")
     validate_project_id(project_id)
     validate_ceiling(classification_ceiling)
+    role, role_ceiling = _authorize(calling_role)
     if top_k < 1 or top_k > 20:
         raise ValueError("top_k must be between 1 and 20")
 
     filters = metadata_filters or {}
     validate_metadata_filters(filters)
-    ceiling_rank = min(rank(classification_ceiling), rank(MAX_CEILING))
+    ceiling_rank = min(rank(classification_ceiling), rank(MAX_CEILING), rank(role_ceiling))
     pool_size = max(top_k * 5, 20)
     query_vector = sqlite_vec.serialize_float32(embed(query))
 
@@ -298,6 +319,7 @@ def retrieve(
         "ORDER BY m.distance",
         (query_vector, pool_size),
     ).fetchall()
+    log_withheld(role, ceiling_rank, project_id, candidates)
 
     results: list[dict] = []
     for row in candidates:
