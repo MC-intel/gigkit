@@ -1,0 +1,12 @@
+{
+  "defect-triager": {"required": {"summary": "string", "reproduces": "string", "files": "list",
+    "plan": "string", "acceptance_test": "string", "citation_list": "list"},
+    "enum": {"reproduces": ["yes", "no", "unclear"]},
+    "nonempty_when": {"field": "reproduces", "equals": "yes", "then": ["plan", "acceptance_test", "files"]}},
+  "defect-implementer": {"required": {"summary": "string", "files_changed": "list", "citation_list": "list"},
+    "nonempty": ["files_changed"], "template_paths": "files_changed", "needs_test_path": "files_changed"},
+  "defect-verifier": {"required": {"summary": "string", "verdict": "string", "tests_run": "integer",
+    "issues": "list", "citation_list": "list"},
+    "enum": {"verdict": ["pass", "fail"]},
+    "positive_when": {"field": "verdict", "equals": "pass", "then": "tests_run"}}
+}
