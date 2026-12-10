@@ -12,7 +12,7 @@ import sys
 GRANT_MAP_PATH = "docs/routing-and-tool-grant-map.json"
 MAX_DURATION_SECONDS = 240
 MAX_COST_USD = 0.60
-SIMILARITY_FLOOR = 0.65
+SIMILARITY_FLOOR = 0.45
 WRITE_OPERATIONS = {"write_entry", "update_entry", "delete_entry"}
 TRIAGER, IMPLEMENTER, VERIFIER = "defect-triager", "defect-implementer", "defect-verifier"
 REQUIRED_OUTPUT_FIELDS = {

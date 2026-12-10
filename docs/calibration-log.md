@@ -62,3 +62,16 @@ happened and the risk.
 - NM5 (reference corpus): the owner's confidential pricing floor sits in the same folder as the
   lessons, and any caller may ask for `classification_ceiling="confidential"`. Risk: negotiation
   figures reach a role that writes text a buyer reads.
+
+## 2026-12-10: capstone cycles
+1. Drill 1, revoked the triager's retrieval (allow-list and policy table). The policy test failed
+   (the agent's tools line still listed retrieve), but a real run passed 8/8 although the triager's
+   only retrieve call was refused. Change: the retrieval check fails when every triager call errored
+   (eval layer). Same saved run now 7/8; seven earlier passing runs still 8/8. Revocation reverted.
+2. All three full runs on 2026-12-10 listed the implementer's lesson write as unrequested.
+   Change: orchestrator v4 states the write is expected (prompt layer). Rerun on the same defect:
+   no such item, 8/8, rubric 16/16 (before: 12/16, accuracy 2).
+3. Retrieval fell back to keywords on every ground-truth query. Change: floor 0.65 to 0.45 (server
+   and check). 3/9 to 7/9; the confidential document stays withheld.
+4. Drill 2, model swapped to claude-haiku for the whole workflow: 8/8, rubric 13/16, 87.6 s,
+   $0.016 (Sonnet runs: 63-70 s, $0.20-0.22). One run each; default left at Sonnet.

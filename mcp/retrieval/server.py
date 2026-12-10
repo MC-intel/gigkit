@@ -20,7 +20,7 @@ import policy  # noqa: E402
 REFERENCE_DIR = os.getenv("RETRIEVAL_REFERENCE_DIR", "/memory/reference")
 EMBEDDING_MODEL = os.getenv("RETRIEVAL_EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 EMBEDDING_DIM = 384
-SIMILARITY_THRESHOLD = float(os.getenv("RETRIEVAL_SIMILARITY_THRESHOLD", "0.65"))
+SIMILARITY_THRESHOLD = float(os.getenv("RETRIEVAL_SIMILARITY_THRESHOLD", "0.45"))
 DEFAULT_CEILING = "internal"
 # The highest ceiling any caller can get from this server, whatever it asks for.
 MAX_CEILING = os.getenv("RETRIEVAL_MAX_CEILING", "internal")
