@@ -3,6 +3,15 @@
 # through the orchestrator, then the checks.   scripts/demo.sh ["defect prompt"]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# With no argument the demo runs on a scratch copy that still has the form feed defect (it is fixed
+# in the repository), so your checkout is left untouched. With your own defect it runs right here.
+if [ $# -eq 0 ] && [ -z "${DEMO_SCRATCH:-}" ]; then
+  scratch="$(mktemp -d)/gigkit"; git clone -q . "$scratch"
+  cp eval/fixtures/demo/script.py.before "$scratch/gigkit/templates/desktop-gui/files/script.py"
+  cp eval/fixtures/demo/test_runner.py.before "$scratch/gigkit/templates/desktop-gui/files/tests/test_runner.py"
+  echo "== demo copy: $scratch"
+  DEMO_SCRATCH=1 exec "$scratch/scripts/demo.sh"
+fi
 command -v docker >/dev/null || { echo "Docker is required"; exit 1; }
 docker image inspect agent-sandbox:gigkit-m3 >/dev/null 2>&1 || {
   docker build -t agent-sandbox:gigkit .

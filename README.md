@@ -18,9 +18,9 @@ The first run of `scripts/run-agent.sh` needs a terminal login because the model
 in the Docker volume `claude-auth`, never in the repository. Environment variables: `AGENT_IMAGE`,
 `MEMORY_VOLUME`, `OPEN_NETWORK`, `RUN_TIMEOUT`, `MAX_BUDGET_USD`, `RETRIES`.
 
-`demo.sh` should end with `8/8 deterministic checks passed`. If the defect is already fixed in your
-copy, the triager reports it does not reproduce and the routing check fails: pass your own defect as
-`scripts/demo.sh "Template: <id>\nDefect: ..."`.
+`demo.sh` should end with `8/8 deterministic checks passed`. With no argument it works on a scratch
+copy that still has a known, since-fixed defect (it prints the folder). Run your own defect in your
+checkout with `scripts/demo.sh "Template: <id>\nDefect: ... The plan is pre-approved by the owner."`.
 
 Parallel sessions: use one clone or `git worktree` per session; containers share nothing but the
 login and, for write roles, the memory volume.
