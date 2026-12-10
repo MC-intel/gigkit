@@ -94,7 +94,7 @@ def check_tool_grants(transcript, grant_map):
 
 def check_audit(transcript, audit):
     written = [e for e in calls(transcript, "write_entry") if not e["is_error"]]
-    logged = [a for a in audit if a["operation"] in WRITE_OPERATIONS]
+    logged = [a for a in audit if a["operation"] in WRITE_OPERATIONS and "event" not in a]
     bad = [a for a in logged
            if a["calling_role"] != "implementer" or a["operation"] != "write_entry"
            or a["classification"] not in ("public", "internal")]

@@ -32,7 +32,8 @@ async def main(out):
         for query in truth["queries"]:
             reply = await client.call_tool("retrieve", {
                 "query": query["query"], "project_id": truth["project"],
-                "classification_ceiling": query["classification_ceiling"]})
+                "classification_ceiling": query["classification_ceiling"],
+                "calling_role": "verifier"})
             results = json.loads(reply.content[0].text) if reply.content else []
             record.append({
                 "id": query["id"], "scenario": query["scenario"], "query": query["query"],

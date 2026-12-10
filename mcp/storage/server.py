@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,6 +15,9 @@ from fastmcp import FastMCP
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import policy  # noqa: E402
+
 DB_PATH = os.getenv("STORAGE_DB_PATH", "/memory/storage.db")
 AUDIT_PATH = os.getenv("STORAGE_AUDIT_PATH", "/memory/storage-audit.log")
 
@@ -22,6 +26,11 @@ WRITE_CLASSIFICATIONS = {"public", "internal"}
 PROJECT_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]+$")
 
 mcp = FastMCP("storage")
+ALLOW = policy.load("storage")
+
+
+def _authorize(operation: str, calling_role: str) -> str:
+    return policy.authorize_storage(ALLOW, operation, calling_role, AUDIT_PATH)
 
 
 def utc_now() -> str:
@@ -119,6 +128,7 @@ def write_entry(
     calling_role: str = "unknown",
 ) -> dict:
     """Write a new entry to the store. Requires a valid classification tag."""
+    calling_role = _authorize("write_entry", calling_role)
     validate_project_id(project_id)
     validate_nonempty(entry_type, "entry_type")
     validate_nonempty(title, "title")
@@ -143,8 +153,9 @@ def write_entry(
 
 
 @mcp.tool
-def read_entry(project_id: str, entry_id: str) -> dict:
+def read_entry(project_id: str, entry_id: str, calling_role: str = "unknown") -> dict:
     """Read a single entry by ID, scoped to its project."""
+    _authorize("read_entry", calling_role)
     validate_project_id(project_id)
     validate_nonempty(entry_id, "entry_id")
 
@@ -160,8 +171,10 @@ def read_entry(project_id: str, entry_id: str) -> dict:
 
 
 @mcp.tool
-def list_entries(project_id: str, entry_type: str | None = None) -> list[dict]:
+def list_entries(project_id: str, entry_type: str | None = None,
+                 calling_role: str = "unknown") -> list[dict]:
     """List entries for a project. Metadata only; never returns full content."""
+    _authorize("list_entries", calling_role)
     validate_project_id(project_id)
 
     conn = get_db()
@@ -195,6 +208,7 @@ def update_entry(
     calling_role: str = "unknown",
 ) -> dict:
     """Update the content of an existing entry. Classification is preserved."""
+    calling_role = _authorize("update_entry", calling_role)
     validate_project_id(project_id)
     validate_nonempty(entry_id, "entry_id")
     validate_nonempty(content, "content")
@@ -226,6 +240,7 @@ def delete_entry(
     calling_role: str = "unknown",
 ) -> dict:
     """Soft-delete an entry. Marks deleted; does not remove backend evidence."""
+    calling_role = _authorize("delete_entry", calling_role)
     validate_project_id(project_id)
     validate_nonempty(entry_id, "entry_id")
 

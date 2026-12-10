@@ -1,0 +1,11 @@
+{
+  "retrieve": {
+    "orchestrator": {"granted": false},
+    "triager": {"granted": true, "classification_ceiling": "internal"},
+    "implementer": {"granted": false},
+    "verifier": {"granted": true, "classification_ceiling": "internal"},
+    "reviewer": {"granted": false},
+    "fixer": {"granted": false},
+    "delivery-note-writer": {"granted": true, "classification_ceiling": "public"}
+  }
+}
