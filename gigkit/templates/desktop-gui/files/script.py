@@ -5,12 +5,14 @@ and whatever it prints is shown in the window.
 """
 
 import argparse
+import io
 import sys
 from pathlib import Path
 
 
 def report(text):
-    return (f"Lines: {len(text.splitlines())}\n"
+    # Only CR, LF and CRLF end a line. str.splitlines also splits on form feed and others.
+    return (f"Lines: {len(io.StringIO(text, newline=None).readlines())}\n"
             f"Words: {len(text.split())}\n"
             f"Characters: {len(text)}\n")
 
@@ -22,7 +24,8 @@ def main(argv=None):
     try:
         text = args.input.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError:
-        print(f"error: {args.input} is not UTF-8 text", file=sys.stderr)
+        print(f"error: {args.input} is not UTF-8 text. "
+              "Save the file as UTF-8, then run it again.", file=sys.stderr)
         return 1
     except OSError as exc:
         print(f"error: {exc}", file=sys.stderr)
