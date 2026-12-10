@@ -10,36 +10,6 @@ permissions:
   contents: read
 
 jobs:
-  # classifier: decides which later steps run
-  change-type-check:
-    name: Change Classifier
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      agent-affecting: ${{ steps.classify.outputs.agent-affecting }}
-      changed-files: ${{ steps.classify.outputs.changed-files }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - id: classify
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          CHANGED=$(git diff --name-only "$BASE" HEAD 2>/dev/null || git ls-files)
-          echo "changed-files=$(echo $CHANGED)" >> "$GITHUB_OUTPUT"
-          if echo "$CHANGED" | grep -qE '^(\.claude/|mcp/|eval/|scripts/|gigkit/templates/|\.memory/|\.github/|CLAUDE\.md|docs/governance-policy\.md|docs/routing-and-tool-grant-map)'; then
-            echo "agent-affecting=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "agent-affecting=false" >> "$GITHUB_OUTPUT"
-          fi
-          python3 scripts/ci_report.py change-type-check pass "$(echo $CHANGED | wc -w) changed file(s)"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: change-type-check-report
-          path: ci-artifacts/
-
   # gating, permanent
   policy-gate:
     name: Policy Test Suite
