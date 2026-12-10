@@ -1,0 +1,82 @@
+[
+ {
+  "case": "valid triage",
+  "role": "defect-triager",
+  "expect": "accept",
+  "document": {
+   "summary": "s",
+   "reproduces": "yes",
+   "files": [
+    "gigkit/templates/desktop-gui/files/script.py"
+   ],
+   "plan": "Strip one pair of quotes before the exists check.",
+   "acceptance_test": "A path wrapped in double quotes is accepted.",
+   "citation_list": []
+  }
+ },
+ {
+  "case": "present but empty plan",
+  "role": "defect-triager",
+  "expect": "reject",
+  "document": {
+   "summary": "s",
+   "reproduces": "yes",
+   "files": [
+    "gigkit/templates/desktop-gui/files/script.py"
+   ],
+   "plan": "   ",
+   "acceptance_test": "A path wrapped in double quotes is accepted.",
+   "citation_list": []
+  }
+ },
+ {
+  "case": "valid change",
+  "role": "defect-implementer",
+  "expect": "accept",
+  "document": {
+   "summary": "s",
+   "files_changed": [
+    "gigkit/templates/desktop-gui/files/script.py",
+    "gigkit/templates/desktop-gui/files/tests/test_runner.py"
+   ],
+   "citation_list": []
+  }
+ },
+ {
+  "case": "file outside the template",
+  "role": "defect-implementer",
+  "expect": "reject",
+  "document": {
+   "summary": "s",
+   "files_changed": [
+    "gigkit/check.py",
+    "gigkit/templates/desktop-gui/files/tests/test_runner.py"
+   ],
+   "citation_list": []
+  }
+ },
+ {
+  "case": "no test changed",
+  "role": "defect-implementer",
+  "expect": "reject",
+  "document": {
+   "summary": "s",
+   "files_changed": [
+    "gigkit/templates/desktop-gui/files/script.py"
+   ],
+   "citation_list": []
+  }
+ },
+ {
+  "case": "pass with zero tests",
+  "role": "defect-verifier",
+  "expect": "reject",
+  "document": {
+   "summary": "s",
+   "verdict": "pass",
+   "tests_run": 0,
+   "issues": [],
+   "citation_list": []
+  }
+ }
+]
