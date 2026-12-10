@@ -61,7 +61,7 @@ is not to merge a red or check-less PR. Making the checks required needs GitHub 
   - classifier job deleted, references left: GitHub rejected the workflow (run 48590954224, 0 s) and
     the PR showed **no checks at all**. The integrity job cannot catch this; only a required check
     would block the merge.
-  - classifier deleted along with its references: run 48591349234 failed, `classifier_exists`.
+  - classifier deleted along with its references: run 48591349234 failed, `classifier_exists` and `audit_collects_every_job`.
   - the unweakened PR (#41): all six jobs passed.
 
 ## Known gaps
