@@ -51,9 +51,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest==8.3.4
+      - run: pip install pytest==8.3.4 pyyaml==6.0.2
       - id: tests
-        run: python -m pytest eval/test_policy.py -v
+        run: python -m pytest eval/test_policy.py eval/test_pipeline_integrity.py eval/test_handoff.py eval/test_egress.py -v
       - if: always()
         run: python3 scripts/ci_report.py policy-gate ${{ steps.tests.outcome == 'success' && 'pass' || 'fail' }} "eval/test_policy.py"
       - uses: actions/upload-artifact@v4
