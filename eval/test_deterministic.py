@@ -120,8 +120,11 @@ def check_retrieval(transcript):
     """The triager must retrieve, results must be citable, citations must be real."""
     items = retrieved(transcript)
     problems = []
-    if not any(e["role"] == TRIAGER for e in calls(transcript, "retrieve")):
+    mine = [e for e in calls(transcript, "retrieve") if e["role"] == TRIAGER]
+    if not mine:
         problems.append("triager did not call retrieve")
+    elif all(e["is_error"] for e in mine):
+        problems.append("every triager retrieve call failed")
     for role, item in items:
         if "source_document" not in item or "chunk_index" not in item:
             problems.append(f"result without citation fields for {role}")
