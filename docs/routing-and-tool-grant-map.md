@@ -38,3 +38,7 @@ Enforcement: the `tools:` line of each agent; the retrieval server caps every ca
 RETRIEVAL_MAX_CEILING=internal whatever ceiling it asks for; the storage server rejects
 confidential or secret writes and logs each write; coursetools refuses to read .memory/reference
 and .lessons-data, so no role can go around the servers.
+
+## Governance (Module 4)
+Per-role limits are in docs/governance-policy.md. Added role: delivery-note-writer (retrieve at
+ceiling public, no storage, read-only workspace, no memory volume).
