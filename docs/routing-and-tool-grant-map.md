@@ -42,3 +42,7 @@ and .lessons-data, so no role can go around the servers.
 ## Governance (Module 4)
 Per-role limits are in docs/governance-policy.md. Added role: delivery-note-writer (retrieve at
 ceiling public, no storage, read-only workspace, no memory volume).
+
+## Deterministic steps
+Handoffs from triager, implementer and verifier are checked by scripts/validate_handoff.py
+(SubagentStop hook, schemas/handoff.json). See docs/adr/ADR-001 and docs/step-classification.md.
