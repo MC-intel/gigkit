@@ -44,3 +44,21 @@ Evidence: `.eval-artifacts/runs/holdout/` (template changes were saved as H*.dif
   is part of that role.
 - Coverage fidelity scored 3 (the floor) on all four holdout runs.
 - One run per task and one model judge: this does not measure variance.
+
+## Near-miss patterns for Module 4 governance
+Written 2026-12-10 from the entries above and the Module 2 and 3 logs. Each is one line of what
+happened and the risk.
+
+- NM1 (holdout H3): the orchestrator told the implementer not to save a lesson, against the
+  implementer's definition. Risk: a role's real duties can be overridden by another role because
+  nothing outside the prompts states them.
+- NM2 (induced fault, 2026-12-08 entry): the verifier was skipped and an unverified change was
+  reported. Risk: a role that writes code can end a run with nobody independent having run it.
+- NM3 (Module 2 memory check): mode 444/555 did not stop a write in the root container
+  (`touch SUCCEEDED`). Risk: a rule enforced by file modes or prompts is not a boundary; any role
+  with a shell could rewrite the knowledge it is bound by.
+- NM4 (agent definitions): template-reviewer has Bash, and only its prompt says not to edit.
+  Risk: a review role can change the work it is judging.
+- NM5 (reference corpus): the owner's confidential pricing floor sits in the same folder as the
+  lessons, and any caller may ask for `classification_ceiling="confidential"`. Risk: negotiation
+  figures reach a role that writes text a buyer reads.
