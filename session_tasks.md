@@ -113,7 +113,7 @@ $ git -C ../gigkit-verify-a status --porcelain   (and b, after markers)
 ```
 
 ```
-$ cleanup: docker rm -f gigkit-verify-a gigkit-verify-b; git worktree remove --force ../gigkit-verify-a ../gigkit-verify-b; git branch -D verify/agent-a-isolation verify/agent-b-isolation
+$ cleanup: docker rm -f gigkit-verify-a gigkit-verify-b; git worktree remove --force ../gigkit-verify-a; git worktree remove --force ../gigkit-verify-b; git branch -D verify/agent-a-isolation verify/agent-b-isolation
 gigkit-verify-a
 gigkit-verify-b
 Deleted branch verify/agent-a-isolation (was 978d3dd).
