@@ -1,10 +1,14 @@
 # PRD: Lint and format report agent (Lab task 2, single agent)
 
 ## Task description / prompt (natural language)
-Run `ruff check .` and `ruff format --check .` from /workspace and summarize the results in
+Run `ruff check . --no-cache` and `ruff format --check . --no-cache` from /workspace and summarize the results in
 docs/reports/format-report.md: total lint errors by rule (or that there are none), how many files
 would be reformatted and how many are already formatted, and the list of files that would be
 reformatted grouped by top-level folder. Do not fix anything and do not modify any other file.
+
+(Revised 2026-12-11: the opening prompt now includes `--no-cache`, as in the ordered actions below
+and the Run 002 prompt. The first version of this prompt, used for Run 001, had no `--no-cache`,
+and that run left a `.ruff_cache` folder; see the iteration log.)
 
 ## Workflow description
 One agent runs gigkit's lint and format checks in check-only mode inside the sandbox and writes an
