@@ -33,3 +33,112 @@ Merge decision: Merged
 Reason: 5 new tests in tests/test_check_gaps.py, the only file created. Full suite passes (85 -> 90 tests) and coverage of gigkit/check.py went from 98% (lines 122, 182, 197 missed) to 100%. The tests use the existing CheckCase helpers from tests/test_check.py, as asked. One judgment call I reviewed: because the container runs as root, chmod cannot make a folder unreadable, so the agent simulated the permission error by patching os.scandir; that tests the right behaviour (an unreadable folder is an error, never "clean") and is commented in the test. Run: 40 s wall, 5 turns, $0.25, 2,488 output tokens. No intervention needed.
 Commits on this branch:
 529c2a7 tests: cover the untested check.py paths (Session B agent output, reviewed)
+
+## Isolation setup record (worktrees from main, one mount each)
+
+How each session is isolated: every session gets its own git worktree, created from `main`
+(Session A: `feature/agent-a-architecture-doc` in `../gigkit-agent-a`; Session B:
+`feature/agent-b-check-tests` in `../gigkit-agent-b`), and its container mounts only that
+worktree at `/workspace` (`-v "$PWD/../gigkit-agent-a:/workspace"`), plus the shared
+`claude-auth` volume for the login. The two containers never share a working directory.
+
+Honest note: I did not save the terminal output of the original setup in December 8. The record
+below is a real re-creation I ran on 2026-12-11 with the same method and throwaway branch names
+(`verify/agent-a-isolation`, `verify/agent-b-isolation`, removed afterwards), network off, no
+agent started. It shows the checks to run before a session starts: `git worktree list`, the
+branch and commit of each worktree against `main`, each container's mount, `ls /workspace`, and
+a marker file written in one container that must not appear in the other.
+
+```
+$ git worktree add -b verify/agent-a-isolation ../gigkit-verify-a main
+Preparing worktree (new branch 'verify/agent-a-isolation')
+HEAD is now at 978d3dd Capstone: governed pipeline package (#48)
+$ git worktree add -b verify/agent-b-isolation ../gigkit-verify-b main
+Preparing worktree (new branch 'verify/agent-b-isolation')
+HEAD is now at 978d3dd Capstone: governed pipeline package (#48)
+
+$ git worktree list
+/home/m/Downloads/agent/projects/gigkit           29b4bf4 [issue-50-course-resubmits]
+/home/m/.local/state/gigkit-build/wt-15           a2d914e [issue-15]
+/home/m/Downloads/agent/projects/gigkit-verify-a  978d3dd [verify/agent-a-isolation]
+/home/m/Downloads/agent/projects/gigkit-verify-b  978d3dd [verify/agent-b-isolation]
+
+$ for w in a b; do git -C ../gigkit-verify-$w branch --show-current; git -C ../gigkit-verify-$w rev-parse --short HEAD; done
+worktree a: branch verify/agent-a-isolation at 978d3dd  (main is 978d3dd)
+worktree b: branch verify/agent-b-isolation at 978d3dd  (main is 978d3dd)
+
+$ docker run -d --name gigkit-verify-a -v "$PWD/../gigkit-verify-a:/workspace" -v claude-auth:/claude-auth agent-sandbox:gigkit sleep 600   (same for b)
+started a
+started b
+
+$ docker inspect -f "{{.Name}} {{range .Mounts}}{{.Source}} -> {{.Destination}}; {{end}}" gigkit-verify-a gigkit-verify-b
+/gigkit-verify-a /var/lib/docker/volumes/claude-auth/_data -> /claude-auth; /home/m/Downloads/agent/projects/gigkit-verify-a -> /workspace; 
+/gigkit-verify-b /var/lib/docker/volumes/claude-auth/_data -> /claude-auth; /home/m/Downloads/agent/projects/gigkit-verify-b -> /workspace; 
+
+$ docker exec gigkit-verify-a ls /workspace   (and b)
+-- a
+CLAUDE.md Dockerfile README.md agent-summary.md bin docker docs eval gigkit mcp schemas scripts session_tasks.md setup.md skill tests 
+-- b
+CLAUDE.md Dockerfile README.md agent-summary.md bin docker docs eval gigkit mcp schemas scripts session_tasks.md setup.md skill tests 
+
+$ docker exec gigkit-verify-a git status   (and b)
+-- a
+fatal: not a git repository: /home/m/Downloads/agent/projects/gigkit/.git/worktrees/gigkit-verify-a
+-- b
+fatal: not a git repository: /home/m/Downloads/agent/projects/gigkit/.git/worktrees/gigkit-verify-b
+
+== marker test: write in a, look in b and in the host worktrees
+container b sees MARKER-A?
+ls: cannot access '/workspace/MARKER-A': No such file or directory
+host worktree a:
+../gigkit-verify-a/MARKER-A
+host worktree b:
+ls: cannot access '../gigkit-verify-b/MARKER-A': No such file or directory
+main worktree:
+ls: cannot access 'MARKER-A': No such file or directory
+container a sees MARKER-B?
+ls: cannot access '/workspace/MARKER-B': No such file or directory
+host worktree b:
+../gigkit-verify-b/MARKER-B
+host worktree a:
+ls: cannot access '../gigkit-verify-a/MARKER-B': No such file or directory
+main worktree:
+ls: cannot access 'MARKER-B': No such file or directory
+
+$ git -C ../gigkit-verify-a status --porcelain   (and b, after markers)
+-- a
+?? MARKER-A
+-- b
+?? MARKER-B
+```
+
+```
+$ cleanup: docker rm -f gigkit-verify-a gigkit-verify-b; git worktree remove --force ../gigkit-verify-a ../gigkit-verify-b; git branch -D verify/agent-a-isolation verify/agent-b-isolation
+gigkit-verify-a
+gigkit-verify-b
+Deleted branch verify/agent-a-isolation (was 978d3dd).
+Deleted branch verify/agent-b-isolation (was 978d3dd).
+/home/m/Downloads/agent/projects/gigkit  29b4bf4 [issue-50-course-resubmits]
+/home/m/.local/state/gigkit-build/wt-15  a2d914e [issue-15]
+```
+
+What the output shows: both worktrees start at the same commit as `main` (978d3dd) on their own
+branch; `docker inspect` lists a different host directory behind `/workspace` for each container
+(only `claude-auth` is shared); `ls /workspace` shows the repository files in both; MARKER-A
+written in container a exists only in worktree a on the host, never in b or in the main
+worktree, and the same for MARKER-B. `git status` fails inside the containers ("not a git
+repository", the worktree's `.git` file points to a path that is not mounted), which is why scope
+is checked from the host with `git -C <worktree> status`. That output is the pre-session proof
+that the mounts are correct.
+
+Which collision this prevents: if both containers mounted the same directory, both agents would
+write into one working tree and one index. A would see B's half-written test file while running
+the suite, `git status` would mix both changes so I could not tell whose file was whose or check
+either scope, and a second agent could overwrite the first one's file. With separate worktrees
+each branch contains only its own agent's change and the two merge cleanly.
+
+Mid-session correction: no drift happened in either run. What would trigger a corrective prompt
+(not a scope change) is behaviour such as an agent starting to edit a file outside its write
+list, or reaching for network or package installs; the scope list in this file is the file-level
+boundary and the prompt is where I state how to behave (for example "chmod does not work as
+root, mock the permission error and say so").
