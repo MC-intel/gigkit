@@ -1,7 +1,7 @@
 # PRD: Lint and format report agent (Lab task 2, single agent)
 
 ## Task description / prompt (natural language)
-Run `ruff check .` and `ruff format --check .` from /workspace and summarize the results in
+Run `ruff check . --no-cache` and `ruff format --check . --no-cache` from /workspace and summarize the results in
 docs/reports/format-report.md: total lint errors by rule (or that there are none), how many files
 would be reformatted and how many are already formatted, and the list of files that would be
 reformatted grouped by top-level folder. Do not fix anything and do not modify any other file.
