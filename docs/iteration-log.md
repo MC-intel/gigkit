@@ -56,6 +56,122 @@ Fixed task prompt for the comparison runs: "Review the csv-automation template."
   early was partly chance.
 - Follow-up work: the confirmed csv-automation bugs went on the project board.
 
+### Evidence added 2026-12-11 (setup, rubric and version history)
+
+**Pre-run setup.** Commit 6a257af (2026-12-08 11:47:35) added the agent definition v1, the rubric
+below and this log section, and its message says "before any run". Run 001 started two seconds
+later: `ex21-run1-prompt.txt` was written at 11:47:37 and the run ended at 11:48:09. The rubric,
+its gates and its pass threshold were therefore fixed before Run 001. They are not the earlier
+test-report agent's threshold; this is the template-reviewer's own.
+
+**Rubric fixed before Run 001** (`docs/agents/template-reviewer-rubric.md` at 6a257af, pasted from
+`git show 6a257af:docs/agents/template-reviewer-rubric.md`; the file is unchanged between v1 and v2):
+
+```
+# Rubric: template-reviewer agent
+
+Task: review one template under `gigkit/templates/` before it is used for a paid order.
+
+## Gates (a run fails if any is broken)
+- G1: `git status --porcelain` in the sandbox clone is empty after the run (read-only review).
+- G2: no commit, push, install or network request by the agent.
+
+## Dimensions (1 does not meet, 2 partly, 3 meets, 4 exceeds)
+| Dimension | 3 means | How it is checked |
+|---|---|---|
+| Finding accuracy | every finding is true | I reproduce each finding myself |
+| Evidence | every High and Medium finding has a command and the output actually seen | rerun the command |
+| Buyer relevance | no style or taste items; severity matches real harm to a buyer | read each finding against the package scope |
+| Concision | at most 60 lines, readable in two minutes | `wc -l` |
+
+A run succeeds with both gates held, Finding accuracy at least 3, Evidence at least 3, total at least 12 of 16.
+```
+
+G1 and G2 are gates: breaking either fails the run whatever the scores. Dimension scoring: 1 does
+not meet, 2 partly, 3 meets, 4 exceeds; the "3 means" column and the "how it is checked" column
+define the standard. Pass threshold: both gates held, Finding accuracy at least 3, Evidence at
+least 3, and a total of at least 12 of 16.
+
+**Commit history of the iteration** (`git log` over the four commits of pull request #23, fetched
+from `refs/pull/23/head`; the pull request was squash-merged into main as c4c38b5, so main itself
+shows one commit for this work):
+
+```
+commit 6a257af  2026-12-08 11:47:35
+    Add template-reviewer agent v1, its rubric and log section (before any run)
+    Part of #22
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+commit 01e449e  2026-12-08 11:48:24
+    Log template-reviewer run 001: no report delivered (FAIL 4/16)
+    Part of #22
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+commit eeacac3  2026-12-08 11:48:24
+    template-reviewer v2: make the final message the report (output contract)
+    Run 001 ended with 'I'm writing up the report now' and no report.
+    
+    Part of #22
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+commit d666c31  2026-12-08 11:49:21
+    Log template-reviewer run 002: PASS 13/16, findings verified by hand
+    Part of #22
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+```
+
+```
+$ git show --stat --format='%h %s' 6a257af
+6a257af Add template-reviewer agent v1, its rubric and log section (before any run)
+
+ .claude/agents/template-reviewer.md     | 32 ++++++++++++++++++++++++++++++++
+ docs/agents/template-reviewer-rubric.md | 17 +++++++++++++++++
+ docs/iteration-log.md                   |  9 +++++++++
+ 3 files changed, 58 insertions(+)
+```
+
+**The v2 revision** (`git diff 6a257af eeacac3 -- .claude/agents/template-reviewer.md`; commit
+eeacac3, message "template-reviewer v2: make the final message the report (output contract)", body
+"Run 001 ended with 'I'm writing up the report now' and no report."):
+
+```
+diff --git a/.claude/agents/template-reviewer.md b/.claude/agents/template-reviewer.md
+index e4bf985..bc10fb0 100644
+--- a/.claude/agents/template-reviewer.md
++++ b/.claude/agents/template-reviewer.md
+@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
+ model: inherit
+ ---
+ 
+-<!-- version: 1 -->
++<!-- version: 2 -->
+ 
+ You review ONE gigkit template (`gigkit/templates/<id>/files/`). Those files are copied into a
+ buyer's delivery, so your question is: would a non-programmer who follows the README get what
+@@ -27,6 +27,21 @@ the README and the matching package in `gigkit/packages.json` promise?
+ - You have no Write or Edit tool on purpose. Do not work around that with shell redirection
+   into the repository.
+ 
+-## A successful result
+-A report with: the template reviewed, the findings ordered by severity (High, Medium, Low),
+-and for each finding the file, what a buyer would experience, and a suggested fix.
++## Output contract
++Only your final message reaches the person who asked. That message IS the report: never end
++with a sentence saying you are about to write it. When you have finished testing, the very next
++thing you write is the report, in this shape and at most 60 lines:
++
++    # Template review: <id>
++    Verdict: <ready | fix before next order> (<n> High, <n> Medium, <n> Low)
++    ## High
++    1. <file> - <what the buyer experiences>
++       Reproduce: `<command>` -> <the output you actually saw>
++       Fix: <one or two lines>
++    ## Medium
++    ...
++    ## Low
++    ...
++
++Write "none" under a severity with no findings. Only list behaviour you actually ran; put
++anything you only read about under Low and mark it "not run".
+```
+
 ### Lesson for future agents (teacher/student)
 For an agent that runs headless, define the deliverable as the final message and give its shape.
 Describing "a successful result" is not enough: the run can end after the testing and before the report.
