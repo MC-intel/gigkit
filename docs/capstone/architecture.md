@@ -1,6 +1,6 @@
 # Architecture write-up: gigkit's governed defect workflow
 
-Repository: github.com/MC-intel/gigkit (private). Written 2026-12-10.
+Repository: github.com/MC-intel/gigkit (public since 2026-12-14, so no reviewer access is needed). Written 2026-12-10, updated 2026-12-14.
 
 ## Problem
 gigkit turns a freelance order into a packaged delivery. Its templates are copied into what a buyer
@@ -82,7 +82,7 @@ writes and denials, retrieval denials and withheld documents (logs/*.jsonl), han
 (run-audit.jsonl), CI results (audit-trail artifact, 90 days).
 
 ## Known limits
-- Branch protection is unavailable (free private repository), so no CI check is enforced as required.
+- Branch protection on main (since 2026-12-14, repo now public) requires Change Classifier, Policy Test Suite, Evaluation Harness, Pipeline Integrity Check and Audit Trail, with enforce_admins on. Tested on throwaway PRs #54 (failing integrity check) and #55 (no checks reported): `gh pr merge` refused both ("base branch policy prohibits the merge"); evidence in docs/evidence/4.2/ and docs/ci-step-design.md. Not covered: someone editing the protection setting itself (a periodic comparison would catch it).
 - Inside one orchestrator run the servers trust the role the caller declares.
 - CI replays saved runs; it cannot score new model behaviour.
 - The proxy limits destinations, not what is sent to the model provider.

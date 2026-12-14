@@ -17,8 +17,8 @@ takes half an hour, that is roughly 25 minutes saved each time (an estimate, not
 - If someone weakens the automatic checks, a separate check fails and says which one.
 - A cost limit stops a runaway run.
 
-**Risks that remain.** My code host's free plan cannot block a merge when a check fails; I have to
-look. Results rest on a small number of runs. A passing test can still miss the real problem, so I
+**Risks that remain.** Merging into main is blocked by GitHub when a required check fails or does not run (tested on two
+throwaway pull requests). The setting itself is not watched by any check. Results rest on a small number of runs. A passing test can still miss the real problem, so I
 read each change.
 
 **Next.** Pay for or publish the repository so checks are enforced, repeat each measurement several

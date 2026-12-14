@@ -21,3 +21,5 @@ Changing access means editing two places in one pull request.
 
 ## Open risks
 Not enforced as required before merge.
+
+**Update 2026-12-14:** the repository is now public and branch protection is on (five required checks, enforce_admins on); a failing integrity check and an absent check were both shown to block the merge (docs/ci-step-design.md, docs/evidence/4.2/). The "promise a required check" alternative above was rejected on 2026-12-10 for the plan limit that no longer applies.
