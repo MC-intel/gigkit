@@ -1,0 +1,12 @@
+# 4.2 (b): PR #55 deletes ci.yml, so no required check reports; 2026-12-14
+$ gh pr checks 55
+no checks reported on the 'throwaway-42b' branch
+
+$ gh pr view 55 --json mergeStateStatus
+{"mergeStateStatus":"BLOCKED"}
+
+$ gh pr merge 55 --squash
+X Pull request MC-intel/gigkit#55 is not mergeable: the base branch policy prohibits the merge.
+To have the pull request merged after all the requirements have been met, add the `--auto` flag.
+To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+exit=1

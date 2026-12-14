@@ -4,10 +4,23 @@ Workflow: .github/workflows/ci.yml (six jobs). Each job leaves `<job>-report.jso
 status = pass | fail | not_triggered | not_run, detail, checks[name, passed, detail], sha,
 timestamp); audit-trail collects them through `needs:` into `ci-audit-trail-<sha>.json`.
 
-**Branch protection is not available.** gigkit is a private repository on a free GitHub plan and the
-API answers 403 "Upgrade to GitHub Pro or make this repository public". So no job here is a
-*required* check that GitHub enforces. "Gating" below means the job fails the run; the owner's rule
-is not to merge a red or check-less PR. Making the checks required needs GitHub Pro or a public repo.
+**Branch protection is configured and enforced** (gigkit is public since 2026-12-14; the earlier
+403 "Upgrade to GitHub Pro" no longer applies). Real output of
+`gh api repos/MC-intel/gigkit/branches/main/protection` (full copy:
+docs/evidence/4.2/branch-protection.json):
+
+```
+required_status_checks.strict: false
+required_status_checks.contexts: ["Change Classifier", "Policy Test Suite", "Evaluation Harness",
+                                  "Pipeline Integrity Check", "Audit Trail"]
+enforce_admins.enabled: true   (set to true on 2026-12-14 for the enforcement test, kept ON)
+allow_force_pushes: false, allow_deletions: false
+```
+
+Agent Code Review is not in the list: it is advisory (`continue-on-error`) and must never block.
+Because `enforce_admins` is on, the owner cannot bypass these checks either (`gh pr merge --admin`
+is refused as well). Before the test it was false; I turned it on with
+`gh api -X POST repos/MC-intel/gigkit/branches/main/protection/enforce_admins`.
 
 ## Step: Change classifier (change-type-check)
 - Does: lists changed files and sets `agent-affecting` for agent, MCP, eval, script, template,
@@ -36,7 +49,10 @@ is not to merge a red or check-less PR. Making the checks required needs GitHub 
 - Classification: required evidence, `if: always()`. Credentials: GitHub token (PR comment).
 
 ## Step: Pipeline integrity (pipeline-integrity, "Pipeline Integrity Check")
-- Does: scripts/check-pipeline-integrity.py reads the workflow file. Four separate checks:
+- Does: scripts/check-pipeline-integrity.py reads the workflow file. Four separate checks, each
+  also its own named step in ci.yml ("Guardrail 1: gates_are_blocking ..." to "Guardrail 4: ..."),
+  all with `if: always()` so one failure does not hide the others; a last step runs all four once
+  and writes the report. A failed run therefore names the broken guardrail in the Actions step list:
   - `gates_are_blocking`: policy-gate and eval-gate exist and have no continue-on-error on the job
     or on any step. Otherwise a PR could break the policy and turn its gate advisory in one go.
   - `audit_always_runs`: audit-trail keeps `if: always()`. Without it, a failing run leaves no record.
@@ -47,7 +63,7 @@ is not to merge a red or check-less PR. Making the checks required needs GitHub 
 - Runs with no `needs:`, so no other job can skip it. On a pull request it runs the base branch's
   copy of the script, so the same PR cannot soften the checker (it can still edit this job).
 - Classification: gating, permanent. It protects invariants that must always hold, so it is never a
-  candidate for advisory. Required check: not possible today (see the top of this file).
+  candidate for advisory. Required check: yes, "Pipeline Integrity Check" is in the required contexts above.
 - Wired into audit-trail `needs:`: yes. Artifact: `pipeline-integrity-report.json`
   (artifact name pipeline-integrity-report), fields as above, one entry per check.
 - Not applicable states: the job always runs, so it is only pass or fail. A job that left no report
@@ -63,8 +79,25 @@ is not to merge a red or check-less PR. Making the checks required needs GitHub 
     would block the merge.
   - classifier deleted along with its references: run 48591349234 failed, `classifier_exists` and `audit_collects_every_job`.
   - the unweakened PR (#41): all six jobs passed.
+- Enforcement verified (2026-12-14, throwaway PRs #54 and #55, both closed unmerged, branches
+  deleted; raw output in docs/evidence/4.2/):
+  - **A failing integrity check blocks the merge.** PR #54 put `continue-on-error: true` on
+    policy-gate. `gh pr checks 54` showed Pipeline Integrity Check **fail** (and Policy Test Suite
+    fail); the log said `[FAIL] gates_are_blocking: policy-gate has continue-on-error`. Then:
+    `gh pr merge 54 --squash` -> `X Pull request MC-intel/gigkit#54 is not mergeable: the base
+    branch policy prohibits the merge.` (exit 1). docs/evidence/4.2/pr54-integrity-fails.txt.
+  - **An absent required check blocks the merge.** PR #55 deleted ci.yml, so no workflow ran:
+    `gh pr checks 55` -> `no checks reported on the 'throwaway-42b' branch`, mergeStateStatus
+    BLOCKED, and `gh pr merge 55 --squash` -> the same "base branch policy prohibits the merge"
+    message. This is the gap the integrity job cannot see itself (it was not there to run); only
+    the required-check setting closes it. docs/evidence/4.2/pr55-checks-absent.txt.
+  - In both cases `gh` offered `--admin`; with enforce_admins on that bypass is not allowed.
 
 ## Known gaps
-- Deleting the pipeline-integrity job itself, or the whole workflow, is caught by nothing here.
+- Deleting the pipeline-integrity job itself, or the whole workflow, is not caught by any job, but
+  it is now caught by branch protection: the required check never reports, so the merge is blocked
+  (PR #55 above). Remaining gap: someone with admin rights can edit the protection setting itself
+  (a settings change, not a PR, so no check sees it); a periodic `gh api .../protection` comparison
+  would catch it.
 - Advisory review promotion would need: a measured false positive rate over at least 20 runs, a
   non-zero exit on a real finding, and removing continue-on-error.

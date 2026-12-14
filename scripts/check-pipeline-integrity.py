@@ -3,6 +3,8 @@
 
     check-pipeline-integrity.py [WORKFLOW]
 Each guardrail is its own check, so the report says which one was broken.
+With GUARDRAIL=<check name> in the environment only that check runs and no report is written
+(ci.yml uses this for one named step per guardrail, then runs all four once for the report).
 """
 
 import os
@@ -63,9 +65,16 @@ def run(path):
 
 if __name__ == "__main__":
     checks = run(sys.argv[1] if len(sys.argv) > 1 else ".github/workflows/ci.yml")
+    only = os.getenv("GUARDRAIL")
+    if only:
+        checks = [c for c in checks if c["name"] == only]
+        if not checks:
+            sys.exit(f"unknown guardrail {only!r}")
     for c in checks:
         print(f"[{'PASS' if c['passed'] else 'FAIL'}] {c['name']}: {c['detail']}")
     failed = [c["name"] for c in checks if not c["passed"]]
+    if only:
+        sys.exit(1 if failed else 0)
     ci_report.write("pipeline-integrity", "fail" if failed else "pass",
                     ", ".join(failed), checks)
     sys.exit(1 if failed else 0)

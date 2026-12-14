@@ -39,3 +39,14 @@ def test_real_workflow_passes(tmp_path):
 ])
 def test_weakened_workflow_fails(change, check, tmp_path):
     assert failed(weakened(change), tmp_path) == [check]
+
+
+def test_single_guardrail_runs_only_that_check(tmp_path):
+    import subprocess, sys
+    env = {"GUARDRAIL": "audit_always_runs", "PATH": "/usr/bin:/bin"}
+    out = subprocess.run([sys.executable, str(ROOT / "scripts/check-pipeline-integrity.py"),
+                          str(ROOT / ".github/workflows/ci.yml")], capture_output=True, text=True,
+                         env=env, cwd=tmp_path)
+    assert out.returncode == 0
+    assert out.stdout.count("[PASS]") == 1 and "audit_always_runs" in out.stdout
+    assert not (tmp_path / "ci-artifacts").exists()  # single-guardrail runs write no report
