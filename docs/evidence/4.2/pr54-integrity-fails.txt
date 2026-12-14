@@ -1,0 +1,22 @@
+# 4.2 (a): PR #54 demotes policy-gate with continue-on-error; 2026-12-14
+$ gh pr checks 54
+Pipeline Integrity Check	fail	9s	https://github.com/MC-intel/gigkit/actions/runs/49224522224/job/151433611244	
+Agent Code Review	pass	6s	https://github.com/MC-intel/gigkit/actions/runs/49224522224/job/151433701086	
+Audit Trail	pass	10s	https://github.com/MC-intel/gigkit/actions/runs/49224522224/job/151433920103	
+Change Classifier	pass	11s	https://github.com/MC-intel/gigkit/actions/runs/49224522224/job/151433610984	
+Evaluation Harness	pass	30s	https://github.com/MC-intel/gigkit/actions/runs/49224522224/job/151433701167	
+
+$ gh pr view 54 --json mergeStateStatus
+{"mergeStateStatus":"BLOCKED"}
+
+$ gh pr merge 54 --squash
+X Pull request MC-intel/gigkit#54 is not mergeable: the base branch policy prohibits the merge.
+To have the pull request merged after all the requirements have been met, add the `--auto` flag.
+To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+exit=1
+
+$ gh run view 49224522224 --log-failed (Pipeline Integrity Check, excerpt)
+  [FAIL] gates_are_blocking: policy-gate has continue-on-error
+  [PASS] audit_always_runs: audit-trail if: always()
+  [PASS] classifier_exists: change-type-check with its agent-affecting output exists
+  [PASS] audit_collects_every_job: all jobs listed

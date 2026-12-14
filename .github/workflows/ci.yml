@@ -130,7 +130,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml==6.0.2
-      - env:
+      - name: Select checker (base branch copy on a pull request)
+        env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           # On a pull request use the base branch's checker, so the same PR cannot soften it.
@@ -139,7 +140,31 @@ jobs:
             checker=/tmp/base-checker.py
           fi
           echo "checker: $checker"
-          python3 "$checker"
+          echo "CHECKER=$checker" >> "$GITHUB_ENV"
+      # One named step per guardrail; if: always() so one failure does not hide the others.
+      - name: "Guardrail 1: gates_are_blocking (no continue-on-error on policy-gate or eval-gate)"
+        if: always()
+        env:
+          GUARDRAIL: gates_are_blocking
+        run: python3 "$CHECKER"
+      - name: "Guardrail 2: audit_always_runs (audit-trail keeps if: always())"
+        if: always()
+        env:
+          GUARDRAIL: audit_always_runs
+        run: python3 "$CHECKER"
+      - name: "Guardrail 3: classifier_exists (change-type-check and its output exist)"
+        if: always()
+        env:
+          GUARDRAIL: classifier_exists
+        run: python3 "$CHECKER"
+      - name: "Guardrail 4: audit_collects_every_job (every job is in audit-trail needs)"
+        if: always()
+        env:
+          GUARDRAIL: audit_collects_every_job
+        run: python3 "$CHECKER"
+      - name: Write integrity report (all four checks)
+        if: always()
+        run: python3 "$CHECKER"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
