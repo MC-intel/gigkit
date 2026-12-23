@@ -21,5 +21,5 @@ takes half an hour, that is roughly 25 minutes saved each time (an estimate, not
 throwaway pull requests). The setting itself is not watched by any check. Results rest on a small number of runs. A passing test can still miss the real problem, so I
 read each change.
 
-**Next.** Pay for or publish the repository so checks are enforced, repeat each measurement several
-times, and try the cheaper model on more faults.
+**Next.** Repeat each measurement several times, rerun the holdout set after the latest changes,
+and try the cheaper model on more faults.

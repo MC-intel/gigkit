@@ -9,7 +9,7 @@ At the start of every session:
 1. Read .memory/SCOPE.md. If it does not name this repository, stop and say so.
 2. Read .memory/project/MEMORY_INDEX.md, then the entries relevant to the task.
 3. Read every file in .memory/knowledge/ before changing anything under gigkit/templates/.
-4. Open .memory/reference/ only when .memory/reference/INDEX.md lists something relevant.
+4. Open .memory/reference/ only when .memory/reference/MEMORY_INDEX.md lists something relevant.
 
 If memory and the code disagree about what exists, the code is right. If memory and an older
 document disagree about a decision, the newer decision entry wins; say that you saw the conflict.
