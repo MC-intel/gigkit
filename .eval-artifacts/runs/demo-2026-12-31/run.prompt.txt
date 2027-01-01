@@ -1,0 +1,3 @@
+Template: desktop-gui
+Defect: a form feed character in the text file is counted as a new line. Expected: only real line endings (CR, LF, CRLF) start a new line.
+The plan is pre-approved by the owner.
