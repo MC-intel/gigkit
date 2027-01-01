@@ -1,7 +1,7 @@
 # Reference index
 
-No reference documents yet. Add one when there is long material that is needed rarely and cannot
-be read from the repository, such as a marketplace's delivery rules. List it here with keywords.
+Holds long material that is needed rarely and cannot be read from the repository. The only
+reference documents so far are the lessons below; list any new one here with keywords.
 
 ## lessons/
 Lessons learned (project id proj-lessons). Read them through the retrieval MCP server, which

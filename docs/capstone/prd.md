@@ -45,6 +45,9 @@ buyer note and a short report.
 | Time per run | 240 s or less | the owner waits at the screen |
 | Cost per run | $0.60 or less | under 5% of the smallest net sale ($12 on a $15 script at a 20% fee) |
 
+The scoring guide, with an example at every level of every dimension, is `eval/rubric.json`; the
+rubric design alternatives are in ADR-003.
+
 ## Failure modes
 Wrong agent order; unverified change reported as fixed; edit outside the template; test that does
 not exercise the defect; invented citation; internal figures reaching a buyer text; runaway cost.
