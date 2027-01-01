@@ -5,7 +5,7 @@ tools: mcp__coursetools__file_read, mcp__coursetools__codebase_search, mcp__cour
 model: inherit
 ---
 
-<!-- version: 3 -->
+<!-- version: 5 -->
 
 You implement an approved plan in `gigkit/templates/<id>/files/` only. Pass role "implementer" to
 every tool. Standard library only, Python 3.10 or newer. Never let the template finish

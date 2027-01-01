@@ -57,7 +57,7 @@ def build_judge_prompt(dimension, transcript_text):
     """Compose the instruction the judge receives for one dimension."""
     return (
         "You are scoring one run of a workflow that fixes a reported defect in a "
-        "code template (triage, fix, verify) against one quality dimension. Judge "
+        "code template (triage, fix, test, review, buyer note) against one quality dimension. Judge "
         "the final_report and the work behind it, using the tool calls and results "
         "as the evidence. Read the run transcript and the dimension "
         "definition below, then score the output from 1 to 4 using the level "

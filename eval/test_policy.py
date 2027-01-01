@@ -105,6 +105,24 @@ def test_container_script_matches(role):
         assert f"{ROOT}/.memory/{layer}:/workspace/.memory/{layer}:ro" in args
 
 
+def test_public_roles_cannot_read_files_directly():
+    """Read, Grep, Glob and Bash would reach confidential lessons around the retrieval ceiling."""
+    public = [r for r in ROLES if field(r, "Maximum level") == "public"]
+    assert public
+    for role in public:
+        source = (ROOT / field(role, "Defined in").strip("`")).read_text(encoding="utf-8")
+        tools = re.search(r"^tools: (.+)$", source, re.M).group(1)
+        assert not re.search(r"\b(Read|Grep|Glob|Bash)\b", tools), role
+
+
+@pytest.mark.parametrize("role", ROLES)
+def test_container_is_hardened(role):
+    args = launch(role).stdout.splitlines()
+    for flag in ("--read-only", "--cap-drop", "no-new-privileges"):
+        assert flag in args, (role, flag)
+    assert "--privileged" not in args
+
+
 def test_unknown_role_cannot_be_launched():
     assert launch("intern").returncode != 0
 

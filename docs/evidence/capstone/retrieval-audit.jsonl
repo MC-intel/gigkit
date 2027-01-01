@@ -1,0 +1,4 @@
+{"calling_role": "triager", "ceiling": "internal", "documents": ["pricing-floor.md"], "event": "classification_withheld", "operation": "retrieve", "timestamp": "2027-01-01T03:23:31.615344+00:00"}
+{"calling_role": "triager", "ceiling": "internal", "documents": ["pricing-floor.md"], "event": "classification_withheld", "operation": "retrieve", "timestamp": "2027-01-01T03:23:36.816819+00:00"}
+{"calling_role": "verifier", "ceiling": "internal", "documents": ["pricing-floor.md"], "event": "classification_withheld", "operation": "retrieve", "timestamp": "2027-01-01T03:24:30.955598+00:00"}
+{"calling_role": "change-reviewer", "ceiling": "internal", "documents": ["pricing-floor.md"], "event": "classification_withheld", "operation": "retrieve", "timestamp": "2027-01-01T03:24:48.824125+00:00"}

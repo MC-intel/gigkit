@@ -1,0 +1,43 @@
+{"timestamp":"2027-01-01T03:23:20Z","run":"budget-fail","event":"run_started","detail":"approval=pre-approved-in-prompt"}
+{"timestamp":"2027-01-01T03:23:26Z","run":"budget-fail","event":"attempt_failed","detail":"exit=1"}
+{"timestamp":"2027-01-01T03:23:26Z","run":"budget-fail","event":"retry","detail":"attempt=1"}
+{"timestamp":"2027-01-01T03:23:31Z","run":"budget-fail","event":"attempt_failed","detail":"exit=1"}
+{"timestamp":"2027-01-01T03:23:31Z","run":"budget-fail","event":"run_abandoned","detail":"escalate to owner"}
+{"timestamp":"2027-01-01T03:23:31Z","run":"approved-run","event":"run_started","detail":"approval=pre-approved-in-prompt"}
+{"timestamp": "2027-01-01T03:25:12.420430+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-triager delegate", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420481+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-triager mcp__coursetools__codebase_search", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420492+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-triager mcp__retrieval__retrieve", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420497+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-triager mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420502+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-triager mcp__coursetools__codebase_search", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420506+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-triager mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420509+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-triager mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420513+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-triager mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420517+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-triager mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420520+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-implementer delegate", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420524+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-implementer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420540+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-implementer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420544+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-implementer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420548+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-implementer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420551+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-implementer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420555+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-implementer mcp__coursetools__file_write", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420558+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-implementer mcp__coursetools__file_write", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420563+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-implementer mcp__storage__write_entry", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420566+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-verifier delegate", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420570+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-verifier mcp__coursetools__test_runner", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420574+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-verifier mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420577+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-verifier mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420581+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-verifier mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420584+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-verifier mcp__retrieval__retrieve", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420588+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-verifier mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420591+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-reviewer delegate", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420595+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-reviewer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420598+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-reviewer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420602+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-reviewer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420605+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-reviewer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420609+00:00", "run": "approved-run", "event": "agent_action", "detail": "defect-reviewer mcp__retrieval__retrieve", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420612+00:00", "run": "approved-run", "event": "agent_action", "detail": "delivery-note-writer delegate", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420615+00:00", "run": "approved-run", "event": "agent_action", "detail": "delivery-note-writer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420619+00:00", "run": "approved-run", "event": "agent_action", "detail": "delivery-note-writer mcp__coursetools__file_read", "error": false}
+{"timestamp": "2027-01-01T03:25:12.420623+00:00", "run": "approved-run", "event": "agent_action", "detail": "delivery-note-writer mcp__coursetools__file_read", "error": false}
+{"timestamp":"2027-01-01T03:25:12Z","run":"approved-run","event":"run_finished","detail":"ok"}
+{"timestamp":"2026-12-31T19:59:41-06:00","run":"holdout-3","event":"rollback","detail":"implementer v4 reverted to the v3 text (commit 4115499): H1 verifier failures went from 0/4 to 3/4 runs"}

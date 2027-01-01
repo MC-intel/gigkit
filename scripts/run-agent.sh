@@ -23,7 +23,7 @@ case "$ROLE" in
     WORKSPACE_MODE="rw"; MOUNT_MEMORY=1; DENIED_SKILLS=(run-tests draft-delivery-note) ;;
   fixer)
     WORKSPACE_MODE="rw"; DENIED_SKILLS=(draft-delivery-note) ;;
-  triager)
+  triager|change-reviewer)
     DENIED_SKILLS=(run-tests draft-delivery-note) ;;
   verifier|reviewer)
     DENIED_SKILLS=(draft-delivery-note) ;;
@@ -37,7 +37,12 @@ esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$ROOT/logs"
 TTY=(); [ -t 0 ] && [ -t 1 ] && TTY=(-t)
-ARGS=(run --rm -i "${TTY[@]}" -e IS_SANDBOX=1 -e "AGENT_ROLE=$ROLE"
+# Sandbox: read-only root, scratch space in memory, no capabilities beyond what the entrypoint
+# needs to drop to the caller's user id (ADR-009).
+ARGS=(run --rm -i "${TTY[@]}" --read-only --tmpfs /tmp:exec --tmpfs /home/agent:exec
+      --cap-drop ALL --cap-add CHOWN --cap-add SETUID --cap-add SETGID --cap-add DAC_OVERRIDE
+      --security-opt no-new-privileges --pids-limit 512
+      -e "HOST_UID=$(id -u)" -e "HOST_GID=$(id -g)" -e IS_SANDBOX=1 -e "AGENT_ROLE=$ROLE"
       -e "DENIED_SKILLS=${DENIED_SKILLS[*]}"
       -e "STORAGE_AUDIT_PATH=/logs/storage-audit-log.jsonl"
       -e "RETRIEVAL_AUDIT_PATH=/logs/retrieval-audit-log.jsonl"
@@ -75,7 +80,7 @@ if [ "$NETWORK" = "model-api-only" ]; then
   docker network inspect gigkit-egress >/dev/null 2>&1 || docker network create --internal gigkit-egress >/dev/null
   if [ "$(docker inspect -f '{{.State.Running}}' gigkit-proxy 2>/dev/null)" != "true" ]; then
     docker rm -f gigkit-proxy >/dev/null 2>&1 || true
-    docker run -d --name gigkit-proxy --entrypoint python3 -v "$ROOT/scripts/egress-proxy.py:/proxy.py:ro" "$IMAGE" -u /proxy.py >/dev/null
+    docker run -d --name gigkit-proxy --read-only --cap-drop ALL --user 65534:65534 --entrypoint python3 -v "$ROOT/scripts/egress-proxy.py:/proxy.py:ro" "$IMAGE" -u /proxy.py >/dev/null
     docker network connect gigkit-egress gigkit-proxy
   fi
 fi

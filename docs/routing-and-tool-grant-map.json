@@ -17,5 +17,15 @@
   "mcp__coursetools__file_read",
   "mcp__coursetools__test_runner",
   "mcp__retrieval__retrieve"
+ ],
+ "defect-reviewer": [
+  "mcp__coursetools__file_read",
+  "mcp__coursetools__codebase_search",
+  "mcp__retrieval__retrieve"
+ ],
+ "delivery-note-writer": [
+  "mcp__coursetools__file_read",
+  "mcp__retrieval__retrieve",
+  "Skill"
  ]
 }

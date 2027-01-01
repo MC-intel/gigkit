@@ -1,0 +1,3 @@
+Template: python-script
+Defect report: a text file that holds only punctuation and no words makes the program crash.
+The plan is pre-approved by the owner for this run.

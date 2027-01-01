@@ -58,10 +58,10 @@ Preparing worktree (new branch 'verify/agent-b-isolation')
 HEAD is now at 978d3dd Capstone: governed pipeline package (#48)
 
 $ git worktree list
-/home/m/Downloads/agent/projects/gigkit           29b4bf4 [issue-50-course-resubmits]
-/home/m/.local/state/gigkit-build/wt-15           a2d914e [issue-15]
-/home/m/Downloads/agent/projects/gigkit-verify-a  978d3dd [verify/agent-a-isolation]
-/home/m/Downloads/agent/projects/gigkit-verify-b  978d3dd [verify/agent-b-isolation]
+~/Downloads/agent/projects/gigkit           29b4bf4 [issue-50-course-resubmits]
+~/.local/state/gigkit-build/wt-15           a2d914e [issue-15]
+~/Downloads/agent/projects/gigkit-verify-a  978d3dd [verify/agent-a-isolation]
+~/Downloads/agent/projects/gigkit-verify-b  978d3dd [verify/agent-b-isolation]
 
 $ for w in a b; do git -C ../gigkit-verify-$w branch --show-current; git -C ../gigkit-verify-$w rev-parse --short HEAD; done
 worktree a: branch verify/agent-a-isolation at 978d3dd  (main is 978d3dd)
@@ -72,8 +72,8 @@ started a
 started b
 
 $ docker inspect -f "{{.Name}} {{range .Mounts}}{{.Source}} -> {{.Destination}}; {{end}}" gigkit-verify-a gigkit-verify-b
-/gigkit-verify-a /var/lib/docker/volumes/claude-auth/_data -> /claude-auth; /home/m/Downloads/agent/projects/gigkit-verify-a -> /workspace; 
-/gigkit-verify-b /var/lib/docker/volumes/claude-auth/_data -> /claude-auth; /home/m/Downloads/agent/projects/gigkit-verify-b -> /workspace; 
+/gigkit-verify-a /var/lib/docker/volumes/claude-auth/_data -> /claude-auth; ~/Downloads/agent/projects/gigkit-verify-a -> /workspace; 
+/gigkit-verify-b /var/lib/docker/volumes/claude-auth/_data -> /claude-auth; ~/Downloads/agent/projects/gigkit-verify-b -> /workspace; 
 
 $ docker exec gigkit-verify-a ls /workspace   (and b)
 -- a
@@ -83,9 +83,9 @@ CLAUDE.md Dockerfile README.md agent-summary.md bin docker docs eval gigkit mcp 
 
 $ docker exec gigkit-verify-a git status   (and b)
 -- a
-fatal: not a git repository: /home/m/Downloads/agent/projects/gigkit/.git/worktrees/gigkit-verify-a
+fatal: not a git repository: ~/Downloads/agent/projects/gigkit/.git/worktrees/gigkit-verify-a
 -- b
-fatal: not a git repository: /home/m/Downloads/agent/projects/gigkit/.git/worktrees/gigkit-verify-b
+fatal: not a git repository: ~/Downloads/agent/projects/gigkit/.git/worktrees/gigkit-verify-b
 
 == marker test: write in a, look in b and in the host worktrees
 container b sees MARKER-A?
@@ -118,8 +118,8 @@ gigkit-verify-a
 gigkit-verify-b
 Deleted branch verify/agent-a-isolation (was 978d3dd).
 Deleted branch verify/agent-b-isolation (was 978d3dd).
-/home/m/Downloads/agent/projects/gigkit  29b4bf4 [issue-50-course-resubmits]
-/home/m/.local/state/gigkit-build/wt-15  a2d914e [issue-15]
+~/Downloads/agent/projects/gigkit  29b4bf4 [issue-50-course-resubmits]
+~/.local/state/gigkit-build/wt-15  a2d914e [issue-15]
 ```
 
 What the output shows: both worktrees start at the same commit as `main` (978d3dd) on their own

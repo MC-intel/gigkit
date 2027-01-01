@@ -1,25 +1,33 @@
-# gigkit: fixing product bugs with supervised AI helpers
+# Fixing product bugs with supervised AI helpers
 
-**The problem.** I sell small software jobs. The starting templates go to paying customers, and some
-had faults that their own tests did not catch, including one that could silently garble data.
+**The problem.** I sell small software jobs. The starting templates go to paying customers, and
+reviews found 13 faults in two of them although their own tests passed. One could silently garble
+a customer's data. A fault a customer finds means a refund or a bad review.
 
-**What I built.** I report a fault in plain words. One AI helper checks it is real and plans the fix,
-a second makes it, a third tests it and is not allowed to edit. I approve the plan and the result.
-Nothing is published or sent without me.
+**What I built.** I describe a fault in plain words. One AI helper checks it is real and plans the
+fix. I approve the plan. A second makes the fix, a third tests it and cannot edit it, a fourth
+looks for harm to the customer, and a fifth drafts the note to the customer. I read the change
+before it goes in. Nothing is sent or published without me.
 
-**What it costs and takes.** About 70 seconds and 20 to 25 cents per fault (measured). If a hand fix
-takes half an hour, that is roughly 25 minutes saved each time (an estimate, not a measurement).
+**Cost.** About 1.5 to 2 minutes and 25 to 35 cents per fix (measured). A hard case took over 4
+minutes and 70 cents, over the limit I set.
 
-**What it prevented or caught.**
-- A helper that writes customer text cannot read my private pricing notes: the request returns
-  nothing and is recorded.
-- The helpers work in a sealed box that can only talk to the AI provider.
-- If someone weakens the automatic checks, a separate check fails and says which one.
-- A cost limit stops a runaway run.
+**Time saved (a guess until I time it).** If a hand fix takes 30 minutes and checking the helpers'
+work takes 5, that is 25 minutes per fault, under 2 hours a month at four faults.
 
-**Risks that remain.** Merging into main is blocked by GitHub when a required check fails or does not run (tested on two
-throwaway pull requests). The setting itself is not watched by any check. Results rest on a small number of runs. A passing test can still miss the real problem, so I
-read each change.
+**Quality.** On six test faults kept aside, five passed every check. The sixth is too slow and
+costly. The extra helpers did not raise the scores; they add a second look and a customer note.
 
-**Next.** Pay for or publish the repository so checks are enforced, repeat each measurement several
-times, and try the cheaper model on more faults.
+**Protections that were tested.**
+- The helper that writes customer text cannot read my private pricing notes, and the attempt is
+  recorded.
+- The helpers work in a sealed box that can only talk to the AI provider and cannot read the
+  stored login.
+- A spending limit stops a runaway job.
+- The main code refuses changes when a required check fails or does not run.
+
+**Risks that remain.** Few repeated runs, so the numbers can move. The same kind of AI does and
+grades the work. A passing test can still miss the real problem, so I read every change.
+
+**Decision and next step.** Keep using it for template faults. Over the next ten faults, time my
+own checking and hand fixes. If checking is not clearly faster than fixing, drop the extra helpers.

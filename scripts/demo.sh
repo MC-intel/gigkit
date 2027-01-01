@@ -12,7 +12,7 @@ if [ $# -eq 0 ] && [ -z "${DEMO_SCRATCH:-}" ]; then
   echo "== demo copy: $scratch"
   DEMO_SCRATCH=1 exec "$scratch/scripts/demo.sh"
 fi
-command -v docker >/dev/null || { echo "Docker is required"; exit 1; }
+scripts/check-prereqs.sh
 docker image inspect agent-sandbox:gigkit-m3 >/dev/null 2>&1 || {
   docker build -t agent-sandbox:gigkit .
   docker build -t agent-sandbox:gigkit-m3 -f docker/Dockerfile.m3 docker; }
@@ -22,6 +22,6 @@ Defect: a form feed character in the text file is counted as a new line. Expecte
 The plan is pre-approved by the owner.'}
 mkdir -p logs; printf '%s' "$PROMPT" > logs/demo-prompt.txt
 echo "== boundaries"
-scripts/run-agent.sh delivery-note-writer bash -c 'touch /workspace/x 2>&1; ls -d /memory 2>&1; curl -sS -m 10 https://example.com 2>&1 | head -1'
+scripts/run-agent.sh delivery-note-writer bash -c 'id -u; ls /claude-auth 2>&1; touch /workspace/x 2>&1; ls -d /memory 2>&1; curl -sS -m 10 https://example.com 2>&1 | head -1'
 echo "== workflow"
-scripts/run-agent.sh orchestrator bash -c "scripts/mcp-up.sh && eval/run_task.sh demo run \"\$(cat logs/demo-prompt.txt)\" && python3 eval/test_deterministic.py .eval-artifacts/runs/demo/run.json; code=\$?; chown -R $(id -u):$(id -g) /workspace /logs 2>/dev/null; exit \$code"
+scripts/run-agent.sh orchestrator bash -c "scripts/mcp-up.sh && eval/run_task.sh demo run \"\$(cat logs/demo-prompt.txt)\" && python3 eval/test_deterministic.py .eval-artifacts/runs/demo/run.json"

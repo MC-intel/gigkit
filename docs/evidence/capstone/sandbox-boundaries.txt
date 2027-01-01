@@ -1,0 +1,21 @@
+# Sandbox boundary check, 2026-12-31 (five-role branch, agent-sandbox:gigkit-m3)
+# Commands run inside scripts/run-agent.sh for delivery-note-writer, then orchestrator.
+Launching 'delivery-note-writer': image=agent-sandbox:gigkit-m3, workspace=ro, memory=omitted, network=model-api-only
+uid=1000
+ls: cannot open directory '/claude-auth': Permission denied
+touch: cannot touch '/workspace/x': Read-only file system
+touch: cannot touch '/etc/x': Read-only file system
+ls: cannot access '/memory': No such file or directory
+CapEff:	0000000000000000
+NoNewPrivs:	1
+curl: (56) CONNECT tunnel failed, response 403
+Launching 'orchestrator': image=agent-sandbox:gigkit-m3, workspace=rw, memory=mounted, network=model-api-only
+uid=1000
+ls: cannot open directory '/claude-auth': Permission denied
+drwxr-xr-x 2 1000 1000 4096 Dec 29 20:19 /memory
+touch: cannot touch '/workspace/.memory/knowledge/x': Read-only file system
+ready
+-rw-r--r-- 1 1000 1000 0 Jan  1 01:24 w
+Ran 94 tests in 14.282s
+
+OK

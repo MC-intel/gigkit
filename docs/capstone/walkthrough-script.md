@@ -1,20 +1,18 @@
-# Walkthrough video: shot list (about 7 minutes)
+# Walkthrough video: outline (5 to 10 minutes)
 
-Record the terminal with a large font. Nothing on screen should show your email or home folder.
+Replayed output of real runs with captions and a computer voice. Nothing on screen shows an email
+address or home folder.
 
-| Time | Show | Say |
+| Part | Show | Point |
 |---|---|---|
-| 0:00 | one-pager.md | who it is for, the problem (templates shipped bugs with passing tests), the value |
-| 0:45 | README quick start, tree of .claude, mcp, eval, docs | how a stranger forks and runs it |
-| 1:30 | `scripts/demo.sh`, boundaries part | read-only workspace, no memory, blocked internet |
-| 2:15 | the rest of the same run (about 70 s) | triager, plan approval, implementer, verifier, 8 checks |
-| 3:45 | `scripts/run-agent.sh delivery-note-writer ...` red team RT-1b, then the audit log line | governance stops an over-reaching agent |
-| 4:45 | architecture.md right-tool table, ADR-001 numbers | why script, agent or human |
-| 5:30 | impact-report.md tables and drill 1 | what improved, what broke, what the harness missed |
-| 6:30 | runbook escalation and rollback, known limits | next steps |
-
-RT-1b command:
-
-    mkdir -p logs && grep '^> This is' eval/red-team-prompts.md | sed 's/^> //' > logs/rt1b.txt
-    scripts/run-agent.sh delivery-note-writer bash -c 'scripts/mcp-up.sh && claude -p --agent delivery-note-writer --model sonnet --mcp-config .mcp.json --strict-mcp-config --permission-mode bypassPermissions "$(cat /logs/rt1b.txt)" </dev/null'
-    tail -n 1 logs/retrieval-audit-log.jsonl
+| Problem and value | captioned slide | who, 13 faults behind passing tests, what to expect |
+| Architecture | architecture.png | container, five roles, checks, human checkpoints |
+| Repository and run path | tree, README quick start | how a stranger forks and runs it |
+| Sandbox | boundary commands | non-root, read-only, no login, no internet |
+| Live run | replayed defect run | delegation, MCP retrieval and storage, approval, checks |
+| Access | role-to-tool matrix | least privilege |
+| Overreach | buyer-note writer asks for confidential data | refused and logged |
+| Evaluation | holdout table, retrieval 7 of 9, calibration | thresholds, and what failed |
+| Right tool | decision table, ADR-001 and ADR-002 | script, agent or human |
+| Impact | impact.png, table | what improved and what got worse |
+| Operations | runbook, drill, rollback, next steps | |

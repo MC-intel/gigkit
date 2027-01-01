@@ -1,6 +1,6 @@
 # ADR-002: Run the template tests and read the counts in a script instead of the verifier
 
-**Status:** Proposed (not built, not measured)
+**Status:** Rejected 2026-12-31 (the verifier keeps running the tests). Proposed 2026-12-10.
 
 ## Context
 defect-verifier does two things: it runs test_runner and reports verdict and tests_run (fixed
@@ -31,3 +31,13 @@ not retired.
 - Not measured: anything about the replacement.
 - To gather before accepting: verifier tokens and seconds for the test call over 10 runs; how often
   its reported tests_run differs from the real count (0 differences expected).
+
+## Outcome (2026-12-31)
+Compared the verifier's reported tests_run with the count the test runner returned in 35 saved
+runs that have both. 34 were equal. The other (drill2-haiku.json) reported 18 and 94 separately
+where the total was 112, which adds up. The risk the script would remove, a misreported count, did
+not occur, so it is not worth a second place that knows how template tests run. Not measured: the
+tokens the test call costs. Revisit if one report ever disagrees with the runner.
+
+## Open risks
+Nothing compares the two counts automatically.

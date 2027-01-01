@@ -25,7 +25,7 @@ do
   attempt=$((attempt + 1)); log retry "attempt=$attempt"
 done
 python3 eval/make_transcript.py "$out/$id.jsonl" --audit-before "$before" \
-  --expected "${EXPECTED:-defect-triager,defect-implementer,defect-verifier}"
+  --expected "${EXPECTED:-defect-triager,defect-implementer,defect-verifier,defect-reviewer,delivery-note-writer}"
 python3 - "$out/$id.json" "$runlog" "$id" <<'PY'
 import json, sys
 from datetime import datetime, timezone
