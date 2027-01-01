@@ -47,16 +47,14 @@ ARGS=(run --rm -i "${TTY[@]}" --read-only --tmpfs /tmp:exec --tmpfs /home/agent:
       -e "STORAGE_AUDIT_PATH=/logs/storage-audit-log.jsonl"
       -e "RETRIEVAL_AUDIT_PATH=/logs/retrieval-audit-log.jsonl"
       -v "$ROOT:/workspace:$WORKSPACE_MODE"
-      -v "$ROOT/logs:/logs:rw"
-      -v claude-auth:/claude-auth)
+      -v "$ROOT/logs:/logs:rw")
 # A writing role gets a writable checkout for its templates and evidence only. Everything that the
 # host or CI would later execute (git hooks, scripts, checks, servers, agent settings) is read-only.
 PROTECT=()
 case "$ROLE" in
-  orchestrator|implementer)
+  orchestrator|implementer|fixer)
     PROTECT=(.git .claude .github .mcp.json CLAUDE.md Dockerfile bin docker docs eval mcp schemas
              scripts tests gigkit) ;;
-  fixer) PROTECT=(.git) ;;
 esac
 for path in "${PROTECT[@]}"; do
   if [ -e "$ROOT/$path" ]; then ARGS+=(-v "$ROOT/$path:/workspace/$path:ro"); fi
@@ -85,8 +83,13 @@ fi
 NETWORK=open
 if [ "${OPEN_NETWORK:-0}" != "1" ]; then
   NETWORK=model-api-only
+  # The login stays with the broker (ADR-010): the agent gets a placeholder and an internal URL.
   ARGS+=(--network gigkit-egress -e HTTPS_PROXY=http://gigkit-proxy:8888
-         -e HTTP_PROXY=http://gigkit-proxy:8888 -e NO_PROXY=127.0.0.1,localhost)
+         -e HTTP_PROXY=http://gigkit-proxy:8888 -e NO_PROXY=127.0.0.1,localhost,gigkit-broker
+         -e ANTHROPIC_BASE_URL=http://gigkit-broker:8889
+         -e CLAUDE_CODE_OAUTH_TOKEN=placeholder-held-by-broker)
+else
+  ARGS+=(-v claude-auth:/claude-auth)  # open network is only for logging in and installing tools
 fi
 
 MEMORY_STATE=$([ "$MOUNT_MEMORY" -eq 1 ] && echo mounted || echo omitted)
@@ -98,6 +101,19 @@ if [ "$NETWORK" = "model-api-only" ]; then
     docker rm -f gigkit-proxy >/dev/null 2>&1 || true
     docker run -d --name gigkit-proxy --read-only --cap-drop ALL --user 65534:65534 --entrypoint python3 -v "$ROOT/scripts/egress-proxy.py:/proxy.py:ro" "$IMAGE" -u /proxy.py >/dev/null
     docker network connect gigkit-egress gigkit-proxy
+  fi
+  # Refresh a login that is about to expire in a trusted one-off container with no workspace.
+  if ! docker run --rm -v claude-auth:/claude-auth:ro --entrypoint python3 "$IMAGE" -c \
+      'import json,sys,time; e=json.load(open("/claude-auth/.credentials.json"))["claudeAiOauth"]["expiresAt"]; sys.exit(e/1000-time.time() < 900)' 2>/dev/null; then
+    docker run --rm -i -v claude-auth:/claude-auth "$IMAGE" claude -p "Reply OK" >/dev/null 2>&1 ||
+      echo "No usable login: run OPEN_NETWORK=1 scripts/run-agent.sh orchestrator claude, then /login." >&2
+  fi
+  if [ "$(docker inspect -f '{{.State.Running}}' gigkit-broker 2>/dev/null)" != "true" ]; then
+    docker rm -f gigkit-broker >/dev/null 2>&1 || true
+    docker run -d --name gigkit-broker --read-only --cap-drop ALL --security-opt no-new-privileges \
+      -v claude-auth:/claude-auth:ro -v "$ROOT/scripts/credential-broker.py:/broker.py:ro" \
+      --entrypoint python3 "$IMAGE" -u /broker.py >/dev/null
+    docker network connect gigkit-egress gigkit-broker
   fi
 fi
 exec docker "${ARGS[@]}" "$IMAGE" "$@"

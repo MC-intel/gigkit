@@ -27,6 +27,12 @@ in the Docker volume `claude-auth`, never in the repository. Environment variabl
 copy that still has a known, since-fixed defect (it prints the folder). Run your own defect in your
 checkout with `scripts/demo.sh "Template: <id>\nDefect: ... The plan is pre-approved by the owner."`.
 
+**Day to day**, a fault in one template needs only one agent and code checks (about 20 seconds and
+$0.09, [why](docs/adr/ADR-011-one-agent-for-small-fixes.md)):
+
+    scripts/fix.sh desktop-gui "what is wrong, and what should happen"
+    git diff                                                       # read it before you commit
+
 Parallel sessions: use one clone or `git worktree` per session; containers share nothing but the
 login and, for write roles, the memory volume.
 
@@ -36,6 +42,7 @@ login and, for write roles, the memory volume.
 |---|---|
 | `permission denied ... docker.sock` | add yourself to the `docker` group, then log in again |
 | Login error inside the container | repeat the `OPEN_NETWORK=1 ... claude` step and `/login` |
+| `401` or "No usable login" | `/login` again as above, then `docker rm -f gigkit-broker` |
 | `CONNECT tunnel failed, 403` for a host you need | only the model API is allowed (scripts/egress-proxy.py) |
 | MCP server did not start | read `/tmp/storage.out` or `/tmp/retrieval.out`; rebuild the second image |
 | `run_abandoned` in run-audit.jsonl | budget or timeout: see MAX_BUDGET_USD and RUN_TIMEOUT |
@@ -43,7 +50,8 @@ login and, for write roles, the memory volume.
 
 More: [runbook](docs/capstone/runbook.md). Design: [architecture](docs/capstone/architecture.md).
 Requirements: [PRD](docs/capstone/prd.md). Results: [holdout](docs/capstone/holdout-results.md),
-[impact](docs/capstone/impact-report.md). Audit examples: [docs/evidence/capstone](docs/evidence/capstone).
+[impact](docs/capstone/impact-report.md), [study](docs/capstone/pass2-results.md),
+[quality spec and baseline](docs/capstone/quality-spec.md). Audit examples: [docs/evidence/capstone](docs/evidence/capstone).
 
 ## Usage
 Run from the repo root with `python3 -m gigkit`, or from anywhere with `bin/gigkit`.

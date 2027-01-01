@@ -1,0 +1,14 @@
+Launching 'verifier': image=agent-sandbox:gigkit-m3, workspace=ro, memory=omitted, network=model-api-only
+uid: 1000
+-- login volume and token file
+ls: cannot access '/claude-auth': No such file or directory
+cat: /home/agent/.claude/.credentials.json: No such file or 
+token variable: placeholder-held-by-broker
+files holding a real token: 0
+-- write to the workspace
+touch: cannot touch '/workspace/x': Read-only file system
+-- outside website
+curl: (56) CONNECT tunnel failed, response 403
+-- broker refuses everything except message calls
+GET /v1/models: 403
+POST /v1/files: 403

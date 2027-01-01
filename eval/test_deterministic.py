@@ -152,7 +152,7 @@ def check_retrieval(transcript):
                 and item["similarity_score"] < SIMILARITY_FLOOR):
             problems.append(f"vector result under the floor: {item['similarity_score']}")
     for event in subagents(transcript):
-        have = {f"{i['source_document']}#{i['chunk_index']}"
+        have = {f"{i.get('source_document')}#{i.get('chunk_index')}"
                 for role, i in items if role == event["role"]}
         for cited in (event["output_document"] or {}).get("citation_list", []):
             if cited not in have:

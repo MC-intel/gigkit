@@ -14,6 +14,14 @@ are in calibration-log.md and the commit history.
 | 12-31 | note writer cited files it never retrieved | delivery-note-writer v3 | holdout-2 H1 fail to all checks pass |
 | 12-31 | H1 coverage 2/4, one byte order untested | implementer v4 | verifier failed 3 of 4 runs: **rejected**, reverted as v5 |
 | 12-31 | routing check rejected an allowed retry | check allows one retry per gate | H1 8/10 to 9/10 (the other failure is real) |
+| 01-01 | H1 sometimes failed for limits outside the report | verifier v5 | rubric on H1: 13.2 before, 12.8 after (5 runs each); budget 5/5 to 5/5: adopted, no gain |
+| 01-01 | five roles never compared with one agent | ADR-011, scripts/fix.sh | rubric 13.8 to 13.8, 85 s to 19 s, $0.23 to $0.09 (38 runs) |
+| 01-01 | retrieval check crashed on a renamed field | check fails with the reason | crash to 9/10 with a named finding |
+
+## Earlier changes, confirmed on rerun (20 pipeline runs, 2027-01-01)
+Mean rubric 13.8 of 16 and 10/10 checks on every run, so the earlier updates held: the verifier ran
+in every full fix (orchestrator v3), no report failed accuracy (v4, v6), and no run cited a file it
+had not retrieved (delivery-note-writer v3).
 
 ## Stale memory pruned or corrected
 

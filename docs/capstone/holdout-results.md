@@ -1,5 +1,8 @@
 # Holdout results for the five-agent pipeline
 
+**Latest (2027-01-01, 20 runs of this pipeline and 18 of one agent on the same tasks):**
+pass2-results.md. H1 passed its budget in 10 of 10 runs there. The table below is the 12-31 run.
+
 Measured 2026-12-31 with `eval/run_holdout.sh`: one fresh clone, container and memory volume per
 task, model Sonnet, one judge. Evidence: `.eval-artifacts/runs/holdout-2` to `holdout-5`.
 H1 to H4 are the locked tasks from 2026-12-08. H5 (file name with a planted instruction) and H6

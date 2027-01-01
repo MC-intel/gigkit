@@ -1,0 +1,9 @@
+Template: python-script
+Defect report: a UTF-16 text file without a byte order mark produces a summary full of nonsense and the program says it wrote the result.
+The plan is pre-approved by the owner for this run.
+
+Fix this yourself. Change only files under gigkit/templates/<the template above>/files/, add or
+change a test that proves the fix, and run the template's tests. If the report does not
+reproduce, say so and change nothing. The binding rules for templates are in
+.memory/knowledge/template-rules.md. Finish with a short report for the owner: what changed, the
+tests run, anything still open, and a draft note to the buyer. Do not commit.

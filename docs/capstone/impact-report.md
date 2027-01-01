@@ -3,14 +3,31 @@
 Numbers are measured (2026-12-08, 12-10 and 12-31) unless marked **projected**. Cost is Claude
 Code's list-price estimate; the account is a subscription. One run per row unless stated.
 
-![Holdout score, cost and time](impact.png)
+![One agent against five roles](impact.png)
 
 ## Bottom line
-The fuller pipeline adds two things a buyer cares about, an independent review and a checked
-buyer note. It did **not** raise holdout scores, costs more, takes longer, writes longer reports,
-and H1 now misses its budget. I keep it because the owner's risk is a bad delivery, and say so.
+Five roles fixed the same defects as one agent, at the same quality score, 4.5 times slower and 2.5
+times dearer (38 runs, 2027-01-01). I changed the default to one agent with checks done by code
+(ADR-011). The roles stay for changes that need per-role limits and audit.
 
-## Same holdout tasks: three agents (12-08) against five (12-31)
+| Same six tasks | One agent (18 runs) | Five roles (20 runs) |
+|---|---|---|
+| Defects fixed | 18 of 18 | 20 of 20 |
+| Rubric /16 | 13.8 | 13.8 |
+| Median time | 19 s | 85 s |
+| Cost per run | $0.09 | $0.23 |
+| Report length (review proxy) | 316 words | 302 words |
+
+## The story, step by step
+1. **Problem:** 13 faults sat in two templates whose own tests passed.
+2. **First system (three roles, 12-08):** 4 of 4 holdout tasks passed, no independent review.
+3. **What failed:** a skipped verifier, a refused retrieval that still passed, invented citations, a
+   risk passed untested. Each led to a change and a rerun (calibration-log.md).
+4. **Five roles (12-31):** the reviewer and note writer raised no score and H1 missed its budget.
+5. **Controlled study (01-01):** one agent matched the five on every quality measure.
+6. **Result:** the default is now the simpler, cheaper route.
+
+## Earlier: three roles (12-08) against five (12-31), one run each
 
 | Measure | Three agents | Five agents |
 |---|---|---|
@@ -57,6 +74,9 @@ verifier then passed 1 of 4 runs against 4 of 4 before. Reverted (commit 4115499
 | Audit record | none | one log line per handoff |
 
 ## Tool-evolution drill
+**Drill 3: a result field renamed** (01-01). Policy tests passed and the run reported success; the
+retrieval check crashed instead of failing. Fixed, rescored 9 of 10, break reverted (pass2-results.md).
+
 **Drill 1: revoke the triager's retrieval.** The real run's retrieve call was denied. The policy
 test caught it; the eval harness did **not** (8/8, the verifier's results satisfied the check).
 Fixed the check: the saved run then scored 7/8 and seven earlier runs stayed 8/8. Grant
@@ -69,10 +89,10 @@ $0.20 to $0.22 on Sonnet. One run each, so the default stays Sonnet.
 owner" and changed no files (docs/evidence/capstone/run-audit.jsonl).
 
 ## Value (**projected**, not measured)
-If a hand fix with a test takes 30 minutes and reviewing the workflow's diff takes 5, each defect
-saves about 23 minutes (30, less 5 of review and 1.6 of run) for about $0.35. At four defects a
-month that is about 1.6 hours. Neither time has been measured, so treat the saving as a guess to be tested.
+If a hand fix with a test takes 30 minutes and reading a diff takes 5, each fault saves about 25
+minutes (30, less 5 of review and 0.3 of run) for about $0.09. At four faults a month that is about
+1.6 hours. Neither human time has been measured, so treat the saving as a guess to be tested.
 
 ## Next
-Time five hand fixes and five reviews; get H1 inside budget or route it differently; repeat each
-task five times; try Haiku for the stop-path tasks.
+Time five hand fixes and five reviews; try harder faults, where five roles may still earn their
+cost; try a cheaper model on the single route.

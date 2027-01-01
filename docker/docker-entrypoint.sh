@@ -9,22 +9,24 @@ uid=${HOST_UID:-1000}
 gid=${HOST_GID:-1000}
 if [ "$uid" = 0 ]; then uid=1000; gid=1000; fi   # the agent is never root
 
-mkdir -p "$AUTH_DIR" "$AGENT_HOME/.claude"
-chmod 700 "$AUTH_DIR"
+mkdir -p "$AGENT_HOME/.claude"
+if [ -d "$AUTH_DIR" ]; then chmod 700 "$AUTH_DIR"; fi   # mounted only for logging in (ADR-010)
 cp /root/.claude/settings.json /root/.claude/statusline.sh "$AGENT_HOME/.claude/"
 
 # A persisted credential means this is NOT the first run: restore it and mark onboarding
 # complete so Claude skips the first-run flow (theme, login, trust).
-if [ -f "$AUTH_DIR/.credentials.json" ]; then
-  cp "$AUTH_DIR/.credentials.json" "$AGENT_HOME/.claude/.credentials.json"
-  chmod 600 "$AGENT_HOME/.claude/.credentials.json"
+if [ -f "$AUTH_DIR/.credentials.json" ] || [ -n "${ANTHROPIC_BASE_URL:-}" ]; then
+  if [ -f "$AUTH_DIR/.credentials.json" ]; then
+    cp "$AUTH_DIR/.credentials.json" "$AGENT_HOME/.claude/.credentials.json"
+    chmod 600 "$AGENT_HOME/.claude/.credentials.json"
+  fi
   echo '{ "hasCompletedOnboarding": true, "projects": { "/workspace": { "hasTrustDialogAccepted": true } } }' > "$AGENT_HOME/.claude.json"
 fi
 chown -R "$uid:$gid" "$AGENT_HOME"
 if [ -d /memory ]; then chown -R "$uid:$gid" /memory; fi
 
 # Root loop: save a new or refreshed login back to the volume (temp file, then atomic move).
-( set +e
+[ -d "$AUTH_DIR" ] && ( set +e
   live="$AGENT_HOME/.claude/.credentials.json"
   while true; do
     if [ -f "$live" ] && [ ! -L "$live" ] && \

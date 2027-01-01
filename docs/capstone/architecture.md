@@ -10,6 +10,10 @@ gigkit turns a freelance order into a packaged delivery. Its templates are copie
 buyer receives, so a template bug is a refund or a bad review. The workflow takes one reported
 defect to a tested, reviewed fix that the owner can judge from a short report.
 
+## Two routes
+A fault in one template goes to one agent with code checks (`scripts/fix.sh`, ADR-011). Wider
+changes use the five roles below. The study behind that split: pass2-results.md.
+
 ## Flow
 Owner report, then triager (plan), **owner approves**, implementer (change and test), verifier
 (runs the tests), change reviewer (buyer harm, untested risks), buyer-note writer, ten scripted
@@ -34,7 +38,8 @@ only when the owner starts them.
 
 ## Components
 - **Sandbox** (ADR-009): agent-sandbox:gigkit-m3, ordinary user, no capabilities, no new
-  privileges, read-only root file system, login volume unreadable to the agent, knowledge and
+  privileges, read-only root file system, no model credential inside the container (a broker adds it,
+  ADR-010), knowledge and
   reference folders read-only. For writing roles, git metadata, scripts, checks, servers,
   product code outside the templates and agent settings are mounted read-only. Network: an internal Docker network with one proxy that allows
   HTTPS to *.anthropic.com and *.claude.com. Proof: `docs/evidence/capstone/sandbox-boundaries.txt`.
@@ -79,7 +84,7 @@ credentials per role, and collect many more runs before trusting the averages.
 ## Known limits
 - Inside one orchestrator run all subagents share its container, and the servers trust the role
   the caller declares. The real boundary there is each agent's `tools:` line.
-- The agent process holds a copy of the model token; only the proxy limits where it can go.
+- A compromised agent can spend quota through the broker while it runs, but cannot take the login.
 - Worker and judge are the same model family. CI replays saved runs and cannot score new behaviour.
-- The H1 holdout task still fails its time and cost budget (holdout-results.md).
+- H1 missed its budget once (12-31); it did not in 10 later runs.
 - Branch protection itself is not watched: someone who can edit the setting can remove it.
