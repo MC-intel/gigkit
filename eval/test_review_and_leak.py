@@ -58,3 +58,16 @@ def test_reviewer_changes_needs_findings():
     import json
     assert problems("defect-reviewer", json.loads(base))
     assert problems("delivery-note-writer", {"summary": "s", "citation_list": []})
+
+
+def test_result_without_citation_fields_fails_instead_of_crashing():
+    """Drill 3: a renamed result field crashed the check instead of failing it."""
+    item = {"source": "a.md", "chunk_index": 0, "classification": "internal",
+            "retrieval_method": "keyword"}
+    events = [{"type": "tool_call", "role": d.TRIAGER, "tool": "mcp__retrieval__retrieve",
+               "is_error": False, "step": 1, "result": __import__("json").dumps({"result": [item]})},
+              {"type": "subagent", "role": d.TRIAGER, "step": 2,
+               "output_document": {"citation_list": ["a.md#0"]}}]
+    checked = d.check_retrieval(run(events))
+    assert not checked["passed"]
+    assert "without citation fields" in checked["message"]
