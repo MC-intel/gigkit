@@ -70,7 +70,7 @@ def architecture():
 def impact():
     rows = json.loads((HERE.parent / "evidence/pass2/study/study-results.json").read_text())
     arms = {a: [r for r in rows if r["arm"] == a] for a in "AB"}
-    panels = [("Defects fixed", [100 * sum(r["pass"] for r in arms[a]) / len(arms[a]) for a in "AB"],
+    panels = [("Right outcome", [100 * sum(r["pass"] for r in arms[a]) / len(arms[a]) for a in "AB"],
                [f'{sum(r["pass"] for r in arms[a])} of {len(arms[a])}' for a in "AB"], 118),
               ("Quality score (of 16)", [statistics.mean(r["score"] for r in arms[a]) for a in "AB"], None, 18),
               ("Median seconds", [statistics.median(r["seconds"] for r in arms[a]) for a in "AB"], None, 100),

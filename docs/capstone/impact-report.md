@@ -1,18 +1,18 @@
 # Impact report and tool-evolution drill
 
-Numbers are measured (2026-12-08, 12-10 and 12-31) unless marked **projected**. Cost is Claude
+Numbers are measured (2026-12-08, 12-10, 12-31 and 2027-01-01) unless marked **projected**. Cost is Claude
 Code's list-price estimate; the account is a subscription. One run per row unless stated.
 
 ![One agent against five roles](impact.png)
 
 ## Bottom line
-Five roles fixed the same defects as one agent, at the same quality score, 4.5 times slower and 2.5
+Five roles got the same outcomes as one agent, at the same quality score, 4.5 times slower and 2.5
 times dearer (38 runs, 2027-01-01). I changed the default to one agent with checks done by code
 (ADR-011). The roles stay for changes that need per-role limits and audit.
 
 | Same six tasks | One agent (18 runs) | Five roles (20 runs) |
 |---|---|---|
-| Defects fixed | 18 of 18 | 20 of 20 |
+| Right outcome by hidden test (4 faults, 2 no-change reports) | 18 of 18 | 20 of 20 |
 | Rubric /16 | 13.8 | 13.8 |
 | Median time | 19 s | 85 s |
 | Cost per run | $0.09 | $0.23 |

@@ -25,7 +25,7 @@ before-the-build baseline is Module 1's, on a different task (impact-report.md).
 | Measure | Baseline value | How to compare a future run |
 |---|---|---|
 | Quality | 13.8 of 16 (range 12 to 15) | same rubric and judge model |
-| Defect rate | 0 of 18 unfixed | `eval/hidden/hidden_tests.py` |
+| Defect rate | 0 of 12 faults left unfixed, 0 of 6 no-change reports edited | `eval/hidden/hidden_tests.py` |
 | Cycle time | median 19 s (13 to 24) | `duration_seconds` in the run file |
 | Cost per run | mean $0.093 | `cost_usd` in the run file |
 | Review latency (proxy) | median 316 words of report | word count of `final_report` |

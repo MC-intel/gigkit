@@ -15,7 +15,7 @@ remain for a change that touches more than one template, needs the reference les
 classification ceiling, or needs a per-role audit record.
 
 ## Rejected alternatives
-- Keep five roles for every fault: 18/18 against 20/20 fixed and 13.8 against 13.8 rubric, at 85 s
+- Keep five roles for every fault: 18/18 against 20/20 right by hidden test and 13.8 against 13.8 rubric, at 85 s
   and $0.23 against 19 s and $0.09 (pass2-results.md).
 - Trim to implementer and verifier: not measured, so not claimed to be better.
 - Let the single agent work in the checkout with reference memory hidden by a mount: tried; git
