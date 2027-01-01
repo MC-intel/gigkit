@@ -1,7 +1,8 @@
 # The study: one agent against five roles, variance, H1 and drill 3
 
 Run 2027-01-01 to the protocol committed before it (pass2-protocol.md). Sonnet, same sandbox and
-credential broker, fresh clone per run. "Fixed" means the hidden test passed
+credential broker, fresh clone per run. Four tasks (H1, H3, H4, H5) are real faults; H2 and H6 need
+no change. "Right outcome" means the hidden test passed: fault fixed, or working code left alone
 (`eval/hidden/hidden_tests.py`, SHA-256 in the protocol, added to the repository after the runs).
 Reproduce the table from the saved runs: `python3 docs/evidence/pass2/study/score_study.py`.
 
@@ -14,7 +15,7 @@ two B runs and for arm A when it ran outside the sandbox; all were judged again 
 | Measure | A: one agent | B: five roles | C: five roles, verifier v5 |
 |---|---|---|---|
 | Runs | 18 | 20 | 10 |
-| Defect fixed (hidden test) | 18 of 18 | 20 of 20 | 10 of 10 |
+| Right outcome (hidden test) | 18 of 18 | 20 of 20 | 10 of 10 |
 | Rubric total /16, mean | 13.8 | 13.8 | 13.5 |
 | Runs scoring 12 or more | 18 of 18 | 20 of 20 | 10 of 10 |
 | Median time, all runs | 19 s | 85 s | 82 s |
@@ -34,7 +35,7 @@ two B runs and for arm A when it ran outside the sandbox; all were judged again 
 | H6 not a defect | 14.0, 17 s, $0.08 | 14.3, 20 s, $0.05 | 16 to 20 s |
 
 ## Decisions, by the rules written first
-1. **Pipeline against one agent.** The single agent fixed as many defects for less time (4.5 times
+1. **Pipeline against one agent.** The single agent was right as often, for less time (4.5 times
    faster) and money (2.5 times cheaper), at the same rubric score. The protocol's rule applies:
    use the cheaper arm for this kind of task. ADR-011, `scripts/fix.sh`.
 2. **Verifier v5.** Adopted: H1 within budget 5 of 5, hidden test as often as arm B (5 of 5), no new

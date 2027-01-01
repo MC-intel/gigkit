@@ -1,7 +1,7 @@
 # Architecture write-up: gigkit's governed defect workflow
 
 Repository: github.com/MC-intel/gigkit (public, so no reviewer access is needed).
-Written 2026-12-10, updated 2026-12-31.
+Written 2026-12-10, updated 2027-01-01.
 
 ![Architecture](architecture.png)
 

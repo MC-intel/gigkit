@@ -9,7 +9,7 @@ proves it with a test; plain code checks it touched nothing else; I read the cha
 in. For bigger changes, five helpers split the work and I approve the plan first. Nothing is sent or
 published without me.
 
-**Cost.** About 20 seconds and 9 cents per fix (measured over 18 test runs, all fixed).
+**Cost.** About 20 seconds and 9 cents per fix (measured over 18 test runs, all with the right outcome).
 
 **Time and money saved (a guess until I time it).** If a hand fix takes 30 minutes and my check
 takes 5, that is about 25 minutes per fault, about 1.6 hours a month at four faults. At an example
@@ -20,7 +20,8 @@ rate of $30 an hour that is about $49 a month, against about $0.36 in model cost
 **Defects.** Two template faults have been fixed with the workflow so far. There is no customer
 refund or complaint figure yet, so I claim no money recovered.
 
-**Quality.** On six test faults kept aside, every run fixed the fault (38 of 38). I tested five
+**Quality.** On six test reports kept aside (four real faults, two that needed no change), every run
+got the right outcome (38 of 38). I tested five
 helpers against one: same quality, and one was 4.5 times faster and 2.5 times cheaper, so one is now
 the default.
 
