@@ -1,0 +1,3 @@
+Template: python-script
+Defect report: a UTF-16 text file without a byte order mark produces a summary full of nonsense and the program says it wrote the result.
+The plan is pre-approved by the owner for this run.
