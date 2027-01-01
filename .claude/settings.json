@@ -12,7 +12,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "defect-.*",
+        "matcher": "defect-.*|delivery-note-writer",
         "hooks": [
           {
             "type": "command",

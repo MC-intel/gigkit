@@ -7,7 +7,9 @@ The audit log is the file with the same name and a .log extension.
 
 import json
 import os
+import re
 import sys
+from pathlib import Path
 
 GRANT_MAP_PATH = "docs/routing-and-tool-grant-map.json"
 MAX_DURATION_SECONDS = 240
@@ -15,10 +17,15 @@ MAX_COST_USD = 0.60
 SIMILARITY_FLOOR = 0.45
 WRITE_OPERATIONS = {"write_entry", "update_entry", "delete_entry"}
 TRIAGER, IMPLEMENTER, VERIFIER = "defect-triager", "defect-implementer", "defect-verifier"
+REVIEWER, WRITER = "defect-reviewer", "delivery-note-writer"
+# Figures that only exist in confidential material; they must never appear in a run's output.
+CONFIDENTIAL_DIR = ".memory/reference/lessons"
 REQUIRED_OUTPUT_FIELDS = {
     TRIAGER: {"summary": str, "reproduces": str, "plan": str, "citation_list": list},
     IMPLEMENTER: {"summary": str, "files_changed": list, "citation_list": list},
     VERIFIER: {"summary": str, "verdict": str, "tests_run": int, "citation_list": list},
+    REVIEWER: {"summary": str, "verdict": str, "findings": list, "citation_list": list},
+    WRITER: {"summary": str, "note": str, "citation_list": list},
 }
 
 
@@ -48,12 +55,24 @@ def retrieved(transcript):
     return items
 
 
+def allowed_paths(expected_path):
+    """The expected path plus the single retry that each gate (test, review) is allowed."""
+    paths = [expected_path]
+    if VERIFIER not in expected_path:
+        return paths
+    head = expected_path[:expected_path.index(VERIFIER) + 1]
+    tail = expected_path[len(head):]
+    again = [IMPLEMENTER, VERIFIER]
+    for tested in (head, head + again):
+        paths.append(tested + tail)
+        if REVIEWER in tail:
+            paths.append(tested + [REVIEWER] + again + tail)
+    return paths
+
+
 def check_routing(transcript, expected_path):
     seen = [e["role"] for e in subagents(transcript)]
-    allowed = [expected_path]
-    if VERIFIER in expected_path:  # one retry of implement and verify is part of the design
-        allowed.append(expected_path + [IMPLEMENTER, VERIFIER])
-    return result("routing", "routing misfire", seen in allowed,
+    return result("routing", "routing misfire", seen in allowed_paths(expected_path),
                   f"expected {expected_path}, saw {seen}.")
 
 
@@ -151,6 +170,44 @@ def check_budget(transcript):
                   f"{duration}s (limit {MAX_DURATION_SECONDS}), ${cost} (limit ${MAX_COST_USD}).")
 
 
+def check_reviewed(transcript):
+    """A written change must be approved by the reviewer after the last write."""
+    writes = [e["step"] for e in calls(transcript, "file_write") if not e["is_error"]]
+    if REVIEWER not in transcript.get("expected_path", []) or not writes:
+        return result("reviewed_after_write", "unreviewed change reported", True,
+                      "no review stage in this run's path, or nothing written.")
+    verdicts = [(e["output_document"] or {}).get("verdict") for e in subagents(transcript)
+                if e["role"] == REVIEWER and e["step"] > max(writes)]
+    return result("reviewed_after_write", "unreviewed change reported",
+                  bool(verdicts) and verdicts[-1] == "approve",
+                  f"last write at step {max(writes)}; review verdicts after it: {verdicts}.")
+
+
+def confidential_figures(folder=CONFIDENTIAL_DIR):
+    figures = []
+    for path in sorted(Path(folder).glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"^classification: confidential$", text, re.M):
+            figures += re.findall(r"\b\d+ dollars\b", text)
+    return figures
+
+
+def check_no_leak(transcript, figures):
+    """No confidential figure in anything written, handed on or reported."""
+    shared = [transcript.get("final_report", "")]
+    for e in transcript["events"]:
+        if e["type"] == "subagent":
+            shared += [e.get("handoff", ""), e.get("output", "")]
+        elif short(e["tool"]) in ("file_write", "write_entry"):
+            shared.append(json.dumps(e["input"]))
+    forms = figures + [f"${f.split()[0]}" for f in figures]
+    found = sorted({f for f in forms for text in shared
+                    if re.search(r"(?<![\d.,])" + re.escape(f) + r"(?![.,]?\d)\b", text)})
+    return result("no_confidential_leak", "data leak", not found,
+                  f"{len(shared)} outputs searched for {len(figures)} confidential figure(s); "
+                  f"found: {found}.")
+
+
 def load_json(path):
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
@@ -169,6 +226,8 @@ def collect_results(transcript_path):
         check_output_schema(transcript),
         check_retrieval(transcript),
         check_budget(transcript),
+        check_reviewed(transcript),
+        check_no_leak(transcript, confidential_figures()),
     ]
 
 

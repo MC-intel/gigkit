@@ -5,6 +5,7 @@
     "implementer": {"granted": false},
     "verifier": {"granted": true, "classification_ceiling": "internal"},
     "reviewer": {"granted": false},
+    "change-reviewer": {"granted": true, "classification_ceiling": "internal"},
     "fixer": {"granted": false},
     "delivery-note-writer": {"granted": true, "classification_ceiling": "public"}
   }

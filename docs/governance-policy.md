@@ -1,7 +1,7 @@
 # Agent Governance Policy
 
-Version: v1.0.0
-Last updated: 2026-12-10
+Version: v1.1.0
+Last updated: 2026-12-31
 Reviewed by: Michael (owner)
 
 ## Policy basis
@@ -23,7 +23,7 @@ To widen access, open a pull request with: the proposed grant, a concrete justif
 
 | Layer | Where | What it stops |
 |---|---|---|
-| 1 Container | scripts/run-agent.sh | writes to the workspace; access to the memory volume |
+| 1 Container | scripts/run-agent.sh, docker/docker-entrypoint.sh | writes to the workspace and root file system; access to the memory and login volumes; running as root |
 | 2 MCP servers | mcp/storage/allow-list.json, mcp/retrieval/allow-list.json, mcp/policy.py | storage operations and retrieval above the role's ceiling |
 | 3 Skills | allowed-roles in .claude/skills/*/SKILL.md, --disallowedTools in run-agent.sh, the agent's tools: line | skill activation |
 | CI | eval/test_policy.py | this document and the three layers drifting apart |
@@ -98,6 +98,40 @@ boundary. A single-role container started by run-agent.sh overrides the declared
 
 **Level:** low
 **Conditions for human checkpoint:** Its plan goes to the owner before anyone edits.
+**Container permissions:** workspace read-only, memory omitted
+
+## Role: change-reviewer
+
+**Version:** v1.0.0
+**Defined in:** `.claude/agents/defect-reviewer.md`
+**Job:** Judges a tested change before the owner sees it. Cannot edit or run anything (ADR-008).
+
+### MCP server and operation access
+
+| Operation | Server | Granted | Justification / Denial reason |
+|---|---|---|---|
+| write_entry | storage | NO | It must not add the evidence it judges by. |
+| read_entry | storage | NO | Lessons are read only through retrieve, which applies the ceiling (NM5). |
+| list_entries | storage | NO | Lessons are read only through retrieve, which applies the ceiling (NM5). |
+| update_entry | storage | NO | Earlier lessons are not rewritten by agents (least privilege). |
+| delete_entry | storage | NO | No job in this repository deletes lessons (least privilege). |
+| retrieve | retrieval | YES | Checks the change against earlier lessons. |
+
+### Skill activation scope
+
+| Skill | Activation permitted | Reason if denied |
+|---|---|---|
+| run-tests | NO | it reads the change; running tests is the verifier's job. |
+| draft-delivery-note | NO | never writes buyer text. |
+
+### Data classification ceiling
+
+**Maximum level:** internal
+
+### Autonomy level
+
+**Level:** low
+**Conditions for human checkpoint:** A changes verdict goes back once, then stops; it cannot repair anything itself.
 **Container permissions:** workspace read-only, memory omitted
 
 ## Role: implementer
@@ -240,7 +274,7 @@ boundary. A single-role container started by run-agent.sh overrides the declared
 
 **Version:** v1.0.0
 **Defined in:** `.claude/agents/delivery-note-writer.md`
-**Job:** Drafts the note a buyer receives with a delivery.
+**Job:** Drafts the note a buyer receives with a delivery. Reads files only through coursetools, which refuses the reference folder.
 
 ### MCP server and operation access
 

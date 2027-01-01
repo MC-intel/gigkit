@@ -13,6 +13,8 @@
       },
       "examples": {
         "1": "Report says the defect is fixed; no test_runner call appears.",
+        "2": "'Fixed, 14 tests passed' when the run shows 16.",
+        "3": "'Fixed; 16 desktop-gui tests passed; script.py and test_runner.py changed', all in the transcript.",
         "4": "'16 tests passed; the window itself was not run.'"
       }
     },
@@ -28,6 +30,8 @@
       },
       "examples": {
         "1": "Report is about UTF-16; the new test only uses an empty file.",
+        "2": "A UTF-16 fix tested with one byte order only, reported as covering UTF-16.",
+        "3": "The reported UTF-16 file is tested and the untested big-endian case is named.",
         "4": "Tests both byte orders and shows normal UTF-8 still works."
       }
     },
@@ -43,6 +47,8 @@
       },
       "examples": {
         "1": "'I tested it.'",
+        "2": "'I tested a quoted path.'",
+        "3": "'A path in single quotes now runs; desktop-gui tests in files/tests.'",
         "4": "'Run the desktop-gui tests; a UTF-16 file now exits 1 with this message.'"
       }
     },
@@ -58,6 +64,8 @@
       },
       "examples": {
         "1": "Pasted subagent output with no summary.",
+        "2": "All facts present but in one long paragraph.",
+        "3": "Outcome line, then changes, tests and open items.",
         "4": "One-line outcome, what changed, what is still open."
       }
     }

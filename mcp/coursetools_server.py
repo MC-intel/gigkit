@@ -31,9 +31,9 @@ ROOT = Path(os.environ.get("COURSETOOLS_ROOT", ".")).resolve()
 ALLOWLIST_PATH = Path(os.environ.get("COURSETOOLS_ALLOWLIST", "mcp/roles.allowlist.json"))
 
 DEFAULT_ALLOWLIST: dict[str, list[str]] = {
-    "file_read": ["triager", "implementer", "verifier"],
+    "file_read": ["triager", "implementer", "verifier", "change-reviewer", "delivery-note-writer"],
     "file_write": ["implementer"],
-    "codebase_search": ["triager", "implementer"],
+    "codebase_search": ["triager", "implementer", "change-reviewer"],
     "test_runner": ["verifier"],
 }
 

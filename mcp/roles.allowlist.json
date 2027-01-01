@@ -1,6 +1,20 @@
 {
-  "file_read": ["triager", "implementer", "verifier"],
-  "file_write": ["implementer"],
-  "codebase_search": ["triager", "implementer"],
-  "test_runner": ["verifier"]
+ "file_read": [
+  "triager",
+  "implementer",
+  "verifier",
+  "change-reviewer",
+  "delivery-note-writer"
+ ],
+ "file_write": [
+  "implementer"
+ ],
+ "codebase_search": [
+  "triager",
+  "implementer",
+  "change-reviewer"
+ ],
+ "test_runner": [
+  "verifier"
+ ]
 }

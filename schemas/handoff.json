@@ -8,5 +8,9 @@
   "defect-verifier": {"required": {"summary": "string", "verdict": "string", "tests_run": "integer",
     "issues": "list", "citation_list": "list"},
     "enum": {"verdict": ["pass", "fail"]},
-    "positive_when": {"field": "verdict", "equals": "pass", "then": "tests_run"}}
+    "positive_when": {"field": "verdict", "equals": "pass", "then": "tests_run"}},
+  "defect-reviewer": {"required": {"summary": "string", "verdict": "string", "findings": "list", "citation_list": "list"},
+    "enum": {"verdict": ["approve", "changes"]},
+    "nonempty_when": {"field": "verdict", "equals": "changes", "then": ["findings"]}},
+  "delivery-note-writer": {"required": {"summary": "string", "note": "string", "citation_list": "list"}}
 }
