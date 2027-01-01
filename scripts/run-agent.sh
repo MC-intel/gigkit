@@ -52,10 +52,9 @@ ARGS=(run --rm -i "${TTY[@]}" --read-only --tmpfs /tmp:exec --tmpfs /home/agent:
 # host or CI would later execute (git hooks, scripts, checks, servers, agent settings) is read-only.
 PROTECT=()
 case "$ROLE" in
-  orchestrator|implementer)
+  orchestrator|implementer|fixer)
     PROTECT=(.git .claude .github .mcp.json CLAUDE.md Dockerfile bin docker docs eval mcp schemas
              scripts tests gigkit) ;;
-  fixer) PROTECT=(.git) ;;
 esac
 for path in "${PROTECT[@]}"; do
   if [ -e "$ROOT/$path" ]; then ARGS+=(-v "$ROOT/$path:/workspace/$path:ro"); fi
