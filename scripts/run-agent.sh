@@ -49,6 +49,22 @@ ARGS=(run --rm -i "${TTY[@]}" --read-only --tmpfs /tmp:exec --tmpfs /home/agent:
       -v "$ROOT:/workspace:$WORKSPACE_MODE"
       -v "$ROOT/logs:/logs:rw"
       -v claude-auth:/claude-auth)
+# A writing role gets a writable checkout for its templates and evidence only. Everything that the
+# host or CI would later execute (git hooks, scripts, checks, servers, agent settings) is read-only.
+PROTECT=()
+case "$ROLE" in
+  orchestrator|implementer)
+    PROTECT=(.git .claude .github .mcp.json CLAUDE.md Dockerfile bin docker docs eval mcp schemas
+             scripts tests gigkit) ;;
+  fixer) PROTECT=(.git) ;;
+esac
+for path in "${PROTECT[@]}"; do
+  if [ -e "$ROOT/$path" ]; then ARGS+=(-v "$ROOT/$path:/workspace/$path:ro"); fi
+done
+if [[ " ${PROTECT[*]} " == *" gigkit "* ]]; then
+  ARGS+=(-v "$ROOT/gigkit/templates:/workspace/gigkit/templates:rw")
+fi
+# eval/ is read-only, but runs save their evidence in .eval-artifacts, which stays writable.
 # Knowledge and reference are never writable, whatever the workspace mode.
 for layer in knowledge reference; do
   ARGS+=(-v "$ROOT/.memory/$layer:/workspace/.memory/$layer:ro")

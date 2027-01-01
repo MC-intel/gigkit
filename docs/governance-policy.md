@@ -2,7 +2,7 @@
 
 Version: v1.1.0
 Last updated: 2026-12-31
-Reviewed by: Michael (owner)
+Reviewed by: the repository owner
 
 ## Policy basis
 

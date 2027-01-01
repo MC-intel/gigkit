@@ -16,7 +16,7 @@ AGENT, CODE, HUMAN, TOOL = "#2a78d6", "#0a6b3a", "#c2540a", "#5f6773"
 def box(ax, x, y, w, h, title, sub, colour, size=13):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.12", fc=colour, ec="none"))
     ax.text(x + w / 2, y + h * 0.64, title, ha="center", va="center", color="white", fontsize=size, weight="bold")
-    ax.text(x + w / 2, y + h * 0.27, sub, ha="center", va="center", color="white", fontsize=size - 3)
+    ax.text(x + w / 2, y + h * 0.27, sub, ha="center", va="center", color="white", fontsize=size - 2)
 
 
 def arrow(ax, x1, y1, x2, y2):
@@ -24,13 +24,13 @@ def arrow(ax, x1, y1, x2, y2):
 
 
 def architecture():
-    fig, ax = plt.subplots(figsize=(16, 9), dpi=120)
+    fig, ax = plt.subplots(figsize=(12.8, 7.2), dpi=150)
     ax.set_xlim(0, 16)
     ax.set_ylim(0, 9)
     ax.axis("off")
     ax.add_patch(FancyBboxPatch((0.2, 1.75), 15.6, 6.0, boxstyle="round,pad=0.02,rounding_size=0.2", fc="#f2f4f7",
                                 ec="#5f6773", lw=1.4, ls="--"))
-    ax.text(4.3, 7.38, "Docker sandbox: non-root, read-only system, no capabilities, only the model API reachable",
+    ax.text(1.9, 7.38, "Docker sandbox: non-root, read-only system, no capabilities, only the model API reachable",
             fontsize=13, color="#22272e")
     box(ax, 0.3, 8.0, 3.6, 0.9, "Owner", "reports one defect", HUMAN)
     box(ax, 0.5, 5.9, 3.0, 1.1, "orchestrator", "delegates only", AGENT)
@@ -64,8 +64,8 @@ def architecture():
 
 
 def impact():
-    fig, (a, b) = plt.subplots(1, 2, figsize=(16, 7), dpi=120, gridspec_kw={"width_ratios": [1.35, 1]})
-    tasks = ["H1\nUTF-16", "H2\nalready fixed", "H3\nquoted path", "H4\nform feed"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12.8, 6), dpi=150, gridspec_kw={"width_ratios": [1.35, 1]})
+    tasks = ["H1\nUTF-16", "H2\nno file", "H3\nquoted path", "H4\n--top abc"]
     first, final = [14, 15, 13, 14], [0, 15, 13, 14]
     x = range(4)
     a.bar([i - 0.19 for i in x], first, 0.36, color="#b9b8ae", label="3 roles, 2026-12-08")
@@ -94,6 +94,24 @@ def impact():
     plt.close(fig)
 
 
+def one_pager():
+    fig, ax = plt.subplots(figsize=(7.2, 1.7), dpi=200)
+    labels, minutes = ["By hand (assumed)", "With helpers (projected)"], [30, 6.6]
+    ax.barh(labels, minutes, 0.6, color=["#b9b8ae", AGENT])
+    for i, v in enumerate(minutes):
+        ax.text(v + 0.5, i, f"{v:g} min", va="center", fontsize=10)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 35)
+    ax.set_xticks([])
+    ax.tick_params(axis="y", labelsize=10, length=0)
+    ax.spines[["top", "right", "bottom"]].set_visible(False)
+    ax.set_title("Your time per fault (not yet timed)", fontsize=11, loc="left")
+    fig.tight_layout()
+    fig.savefig(HERE / "one-pager.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     architecture()
     impact()
+    one_pager()

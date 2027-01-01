@@ -153,3 +153,12 @@ def test_servers_call_the_guard():
         assert f'_authorize("{operation}"' in storage, operation
     retrieval = (ROOT / "mcp/retrieval/server.py").read_text(encoding="utf-8")
     assert "_authorize(calling_role)" in retrieval and "rank(role_ceiling)" in retrieval
+
+
+@pytest.mark.parametrize("role", ["orchestrator", "implementer"])
+def test_writing_roles_cannot_touch_what_the_host_runs(role):
+    out = subprocess.run(["bash", str(ROOT / "scripts/run-agent.sh"), "--print", role],
+                         capture_output=True, text=True, check=True).stdout
+    for path in (".git", ".claude", "scripts", "eval", "mcp", "gigkit"):
+        assert f"{ROOT}/{path}:/workspace/{path}:ro" in out
+    assert f"{ROOT}/gigkit/templates:/workspace/gigkit/templates:rw" in out
