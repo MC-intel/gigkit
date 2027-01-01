@@ -13,3 +13,9 @@
 - Logs published here contain role names, operation names, document file names and times.
 - AI assistance: the implementation, measurements and these documents were produced with Claude
   Code on my machine under my instructions.
+
+## Pass 2 (2027-01-01)
+Study transcripts in .eval-artifacts/runs/study-* were scanned for home paths, email addresses,
+tokens and private network addresses; the hits are an invented `/home/u/a.txt` in model output and
+the scanner reading a reviewer sentence about `is_file()` as a password (study-B2/H5.json, marked allowed).
+The model login is no longer placed in the agent container (ADR-010).

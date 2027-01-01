@@ -3,6 +3,7 @@
 ## Run
     scripts/check-prereqs.sh             # Docker, git, free disk, login
     scripts/demo.sh                      # image, boundaries, one defect run, checks
+    scripts/fix.sh <template> "<report>" # default for a one-template fault (ADR-011)
     scripts/run-agent.sh <role> <cmd>    # one role with its own limits
     eval/run_holdout.sh H1 <set-name>    # one locked task in a throwaway clone
 Controls (environment): RUN_TIMEOUT (600 s), MAX_BUDGET_USD (1.00), RETRIES (1). Budgets are per
@@ -41,6 +42,9 @@ hand with the same tests.
 | Check says a file was cited but not retrieved | note writer cited a file it read | see holdout-2; check the agent's version |
 | PR shows no checks | invalid workflow file | do not merge; fix the YAML |
 | Cost or time over limit | retries or large file | stop, read the transcript, lower MAX_BUDGET_USD |
+| A check crashes instead of failing | a tool changed its result format (drill 3) | treat as failed; compare the tool result with the check |
+| "No usable login" or 401 from the broker | login expired | `OPEN_NETWORK=1 ... claude`, /login; `docker rm -f gigkit-broker` |
+| fix.sh says "wrote outside the template" | the agent over-reached | nothing was copied back; rerun or fix by hand |
 | Leaked or suspect credential | | remove the claude-auth volume, revoke the session at the provider |
 
 ## Audit record (template)

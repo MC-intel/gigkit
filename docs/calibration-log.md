@@ -91,3 +91,12 @@ Scores are rubric totals out of 16 on the locked tasks; full tables in capstone/
 9. The routing check rejected an allowed retry. Change: one retry per gate accepted. The saved
    holdout-5 H1 run moved from 8/10 to 9/10; the budget failure remains.
 Final holdout-5: 5 of 6 pass both layers; H2 15, H3 13, H4 14, H5 13, H6 14; H1 over budget.
+
+## 2027-01-01: controlled study (pass2-results.md)
+10. H1 over budget on 12-31. Change: verifier v5 fails only on the reported defect (prompt layer).
+    H1 5 of 5 in budget and hidden test 5 of 5, against 5 of 5 and 5 of 5 before; rubric 12.8 against
+    13.2. Adopted under the pre-registered rule, with no measured gain.
+11. One agent against five roles: 18/18 and 20/20 fixed, rubric 13.8 and 13.8, 19 s and 85 s.
+    Change: routing (ADR-011).
+12. Drill 3: retrieval check crashed with KeyError on a renamed field. Change: eval layer.
+    Saved run rescored 9/10; other checks unchanged.

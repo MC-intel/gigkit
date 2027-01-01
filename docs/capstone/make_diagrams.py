@@ -2,7 +2,9 @@
 
     python3 docs/capstone/make_diagrams.py
 """
+import json
 import pathlib
+import statistics
 
 import matplotlib
 matplotlib.use("Agg")
@@ -30,9 +32,10 @@ def architecture():
     ax.axis("off")
     ax.add_patch(FancyBboxPatch((0.2, 1.75), 15.6, 6.0, boxstyle="round,pad=0.02,rounding_size=0.2", fc="#f2f4f7",
                                 ec="#5f6773", lw=1.4, ls="--"))
-    ax.text(1.9, 7.38, "Docker sandbox: non-root, read-only system, no capabilities, only the model API reachable",
+    ax.text(1.9, 7.38, "Docker sandbox: non-root, read-only, no login inside (a broker adds it), only the model API reachable",
             fontsize=13, color="#22272e")
     box(ax, 0.3, 8.0, 3.6, 0.9, "Owner", "reports one defect", HUMAN)
+    box(ax, 4.6, 8.0, 11.1, 0.9, "One-template fault: one agent + code checks (default)", "the five roles below: wider changes", CODE)
     box(ax, 0.5, 5.9, 3.0, 1.1, "orchestrator", "delegates only", AGENT)
     row = [("triager", "reads, plans", AGENT), ("owner", "approves plan", HUMAN), ("implementer", "writes the fix", AGENT),
            ("verifier", "runs tests", AGENT), ("reviewer", "independent review", AGENT), ("note writer", "buyer draft", AGENT)]
@@ -41,6 +44,7 @@ def architecture():
         box(ax, x, 4.2, 2.25, 1.1, name, sub, colour, 13)
         if i:
             arrow(ax, x - 0.31, 4.75, x - 0.01, 4.75)
+    arrow(ax, 3.92, 8.45, 4.55, 8.45)
     arrow(ax, 1.6, 8.0, 1.6, 7.02)
     arrow(ax, 1.6, 5.9, 1.6, 5.32)
     box(ax, 4.3, 5.9, 5.4, 1.1, "schema check on every handoff", "deterministic hook: reject and retry", CODE)
@@ -57,46 +61,40 @@ def architecture():
     arrow(ax, 7.1, 1.73, 7.1, 1.33)
     arrow(ax, 9.95, 0.75, 10.25, 0.75)
     ax.legend(handles=[Patch(color=c, label=t) for c, t in ((AGENT, "agent"), (CODE, "deterministic code"),
-              (HUMAN, "human"), (TOOL, "tools and memory"))], loc="upper right", ncol=4, fontsize=12, frameon=False)
+              (HUMAN, "human"), (TOOL, "tools and memory"))], loc="lower left", ncol=1, fontsize=12, frameon=False)
     fig.subplots_adjust(0, 0, 1, 1)
     fig.savefig(HERE / "architecture.png")
     plt.close(fig)
 
 
 def impact():
-    fig, (a, b) = plt.subplots(1, 2, figsize=(12.8, 6), dpi=150, gridspec_kw={"width_ratios": [1.35, 1]})
-    tasks = ["H1\nUTF-16", "H2\nno file", "H3\nquoted path", "H4\n--top abc"]
-    first, final = [14, 15, 13, 14], [0, 15, 13, 14]
-    x = range(4)
-    a.bar([i - 0.19 for i in x], first, 0.36, color="#b9b8ae", label="3 roles, 2026-12-08")
-    a.bar([i + 0.19 for i in x], final, 0.36, color=AGENT, label="5 roles, 2026-12-31")
-    for i in x:
-        a.text(i - 0.19, first[i] + 0.2, str(first[i]), ha="center", fontsize=14)
-        a.text(i + 0.19, final[i] + 0.2, str(final[i]) if final[i] else "failed\nbudget", ha="center", fontsize=13)
-    a.axhline(12, color="#22272e", ls="--", lw=1)
-    a.text(-0.45, 11.2, "pass mark 12", ha="left", fontsize=12, bbox={"fc": "white", "ec": "none"})
-    a.set_xticks(list(x), tasks, fontsize=13)
-    a.set_ylim(0, 18.5)
-    a.set_title("Holdout rubric score (of 16): not better, and H1 now fails", fontsize=15, loc="left")
-    a.legend(frameon=False, fontsize=12, loc="upper right")
-    labels = ["By hand\n(assumed)", "Workflow + review\n(run measured,\nreview assumed)"]
-    b.bar(labels, [30, 6.6], 0.6, color=["#b9b8ae", AGENT])
-    for i, v in enumerate([30, 6.6]):
-        b.text(i, v + 0.5, f"{v:g} min", ha="center", fontsize=15)
-    b.set_ylim(0, 35)
-    b.tick_params(axis="x", labelsize=13)
-    b.set_title("Owner minutes per defect (projected)", fontsize=15, loc="left")
-    for ax in (a, b):
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(axis="y", labelsize=12)
-    fig.tight_layout(w_pad=4)
+    rows = json.loads((HERE.parent / "evidence/pass2/study/study-results.json").read_text())
+    arms = {a: [r for r in rows if r["arm"] == a] for a in "AB"}
+    panels = [("Defects fixed", [100 * sum(r["pass"] for r in arms[a]) / len(arms[a]) for a in "AB"],
+               [f'{sum(r["pass"] for r in arms[a])} of {len(arms[a])}' for a in "AB"], 118),
+              ("Quality score (of 16)", [statistics.mean(r["score"] for r in arms[a]) for a in "AB"], None, 18),
+              ("Median seconds", [statistics.median(r["seconds"] for r in arms[a]) for a in "AB"], None, 100),
+              ("Cost per run (cents)", [100 * statistics.mean(r["usd"] for r in arms[a]) for a in "AB"], None, 27)]
+    fig, axes = plt.subplots(1, 4, figsize=(12.8, 5.4), dpi=150)
+    for ax, (title, values, labels, top) in zip(axes, panels):
+        ax.bar(["one\nagent", "five\nroles"], values, 0.62, color=[AGENT, "#b9b8ae"])
+        for i, v in enumerate(values):
+            ax.text(i, v + top * 0.02, labels[i] if labels else f"{v:.1f}" if top == 18 else f"{v:.0f}",
+                    ha="center", fontsize=17, weight="bold")
+        ax.set_ylim(0, top)
+        ax.set_title(title, fontsize=15)
+        ax.set_yticks([])
+        ax.tick_params(axis="x", labelsize=15, length=0)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+    fig.suptitle("Same six tasks: same quality, one agent is 4.5x faster and 2.5x cheaper", fontsize=18, x=0.02, ha="left")
+    fig.tight_layout(w_pad=2)
     fig.savefig(HERE / "impact.png")
     plt.close(fig)
 
 
 def one_pager():
     fig, ax = plt.subplots(figsize=(7.2, 1.7), dpi=200)
-    labels, minutes = ["By hand (assumed)", "With helpers (projected)"], [30, 6.6]
+    labels, minutes = ["By hand (assumed)", "With the helper (projected)"], [30, 5.3]
     ax.barh(labels, minutes, 0.6, color=["#b9b8ae", AGENT])
     for i, v in enumerate(minutes):
         ax.text(v + 0.5, i, f"{v:g} min", va="center", fontsize=10)

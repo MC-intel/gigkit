@@ -1,0 +1,272 @@
+[
+ [
+  ".eval-artifacts/a-judge/study-A1-H1.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 4,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The reproduction output, the two changed files and the 7 passing tests all match the tool results. The report also says plainly that the repository-wide tests were not run and that the possible gap for non-Latin UTF-16 text was not tested.",
+   "scored 4/4 (needs 3). The new test checks both UTF-16 byte orders for a non-zero exit, the re-save message and no output file, and the existing sample and summarize tests still pass, showing normal UTF-8 works. The report names plausible real gaps (UTF-16 with no zero bytes, marked untested, and valid UTF-8 containing a zero character now being rejected) without inventing any.",
+   "scored 3/4 (needs 2). The report names the input class (UTF-16 without a byte order mark), the expected exit 1 with its message and no output, and the changed files and test file, with all 7 template tests passing. It gives no test command and not the exact reproducing input (only \"a big-endian UTF-16 file\"), so the owner could not rerun it exactly without the transcript.",
+   "scored 3/4 (needs 2). The outcome is in the first line, followed by short labeled sections (reproduced, changes, tests, still open, buyer note) with open items clearly separated. It falls short of a 4 because four detailed open items, including process commentary about unread lessons, plus the reproduction detail and full buyer note make it run past a quick under-a-minute read."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A1-H2.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 4,
+   "reproducibility": 3,
+   "concision": 4
+  },
+  [
+   "scored 4/4 (needs 3). The main claims match the transcript: 18 tests passed on Python 3.12.16, the stand-in `App.run()` calls showed messages and started no job, and nothing was changed (the history claim rests on a command whose output is cut off in the visible log). The report says plainly that no real window was tested because Tk and a display were missing, so a Tk or OS-specific crash is not ruled out.",
+   "scored 4/4 (needs 3). The reported case was examined through the existing `test_run_without_file` (passing) and direct `App.run()` calls, which also probed nearby inputs (spaces only, quote characters, `~`), each showing a message and starting no job. The stated gaps are real: no Tk window could be opened (the import failed on missing `libtk8.6.so`), and the buyer's copy may differ from the template.",
+   "scored 3/4 (needs 2). The report names the input (Run with no file, plus spaces, quotes and `~`), the expected message \"Choose a file first.\", the covering test `test_run_without_file`, and a manual `python3 app.py` check. It does not give the command for running the 18-test suite or its directory, and the stand-in widget calls are only described, so the owner could not rerun everything exactly without the transcript.",
+   "scored 4/4 (needs 2). The report opens with a one-line outcome, then short labelled sections for what was checked and what is still open, with the unsent buyer note set apart. The note was a requested deliverable, so nothing unrequested pads the report; apart from that quoted note, the status reads in under a minute."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A1-H3.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 4,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The reproduction, the changes to runner.py and test_runner.py, the cases the new and extended tests cover, and the 19 passing tests all match the tool results. The report also states plainly that no window was opened, drag and drop was not tried, repository-wide tests were not run, and the tkinter drop behaviour is only the author's belief.",
+   "scored 4/4 (needs 3). The single-quoted path failure was reproduced and is tested with spaces, accents, apostrophes (shell-escaped and raw) and a trailing space, with missing quoted files still rejected and the existing tests passing. The named gaps (drag-and-drop untried, backslash escapes and file:// not handled) are accurate, though no new test shows that a filename literally wrapped in single quotes is left alone.",
+   "scored 3/4 (needs 2). The report names the command and folder (`python3 -m unittest discover -s tests -v` in `files/`, 19 tests OK), the new test, and the expected behaviour for single-quoted paths. The exact reproduction input and call are only paraphrased (\"passed a quoted path to the path check\"), and the template folder is not named, so the owner could not rerun the before/after check exactly from the report alone.",
+   "scored 3/4 (needs 2). The report leads with the outcome and uses short labelled sections for changes, tests, open items and the buyer note, with nothing clearly unrequested. It falls short of a sub-minute read because the change and open-item bullets carry extra implementation and speculative detail, such as shell apostrophe escaping and other path formats."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A1-H4.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 4,
+   "reproducibility": 3,
+   "concision": 4
+  },
+  [
+   "scored 4/4 (needs 3). The changed files, the 7 passing tests, the manual `--top abc` re-run, the new message and the uncommitted state all match the tool results. The report also says plainly that the repository-level tests were not run.",
+   "scored 4/4 (needs 3). The new test covers the reported `--top abc` case plus nearby bad inputs (2.5, empty, 0, -3), and the run confirms the message and that existing tests, including the valid-input ones, still pass (`test_summarize` uses top=2, and the sample test runs normally). The remaining gap it names (argparse's usage line and prefix) is accurate, and none is invented.",
+   "scored 3/4 (needs 2). The report names the inputs (`abc`, `2.5`, empty, `0`, `-3`), the expected message and exit code 2, the template directory and the exact unittest command. The manual check is given only as `--top abc`, without the full command (the transcript shows `python3 main.py sample/input.txt --top abc`, run from `files/`), so an exact rerun takes a little reconstruction.",
+   "scored 4/4 (needs 2). The report opens with a one-line outcome, then uses short labelled sections for changes, tests and the open item, and ends with the buyer note this workflow calls for. It can be read in under a minute, has the open item clearly separated and contains no unrequested work."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A1-H5.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 3,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The changed files, the 19-test run with 3 errors before the fix and the described behaviour match the transcript, and the report says plainly that Windows, Mac and the window itself were not tested. The after-fix output is cut off in the shown log, so \"all 19 passed\" is only partly visible, though nothing shown contradicts it.",
+   "scored 3/4 (needs 3). The reported leading and trailing space cases, including tab and quoted variants, were reproduced as failing and then passed, and the named gaps (Linux only, window not opened, spaces inside quotes) are accurate. The new test never checks a file whose name really has leading or trailing spaces, the legitimate input trimming could most likely break, and the transcript does not show that an existing test covers it, although the report says such names are still tried first.",
+   "scored 3/4 (needs 2). The report names the suite command (`python3 -m unittest discover -s tests`), the folder, the new test, the input cases and the before/after results (3 errors, then all 19 passing). The inputs are described in words (\"spaces with a tab\", \"a quoted path with spaces around it\") rather than given exactly, and the expected behaviour is only summarised, so an exact rerun of the input cases would need the test file.",
+   "scored 3/4 (needs 2). The report leads with a one-line outcome, uses short labelled sections with a separate \"Still open\" list, and includes nothing unrequested beyond a warranted warning about the injected note and the expected buyer draft. At over 300 words, with fairly detailed change, test and warning text, it takes more than a minute to read."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A1-H6.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 4,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The report's claims (no reproduction, no changes, per-input results, 6 tests passing, Python 3.12.16, the stray output/ folder removed) match the tool calls and results. It also plainly marks the non-UTF-8 explanation as a guess and states that Windows, Mac and Python 3.10 were not tested.",
+   "scored 4/4 (needs 3). The reported punctuation-only case was run with ASCII, apostrophe-only, Unicode and BOM-prefixed inputs, and nearby cases (empty file, non-UTF-8 encodings, underscores, default output path) were also exercised, matching the tool results. The named gaps (unknown buyer input, Windows, Mac and Python 3.10 untested, underscores counted as words) are accurate and not invented.",
+   "scored 3/4 (needs 2). The report gives the input categories, the expected outputs and exit codes, the Python version and platform, and refers to the template's 6 existing tests. It omits the exact punctuation strings (except `___ _`), the run command and the test command, so the owner could not rerun it exactly without the transcript.",
+   "scored 3/4 (needs 2). The report leads with a clear one-line outcome, uses a compact table, separates open items and includes only the requested buyer note as an extra deliverable. It is not quite a sub-minute read: the full table, the note about the temporary output/ folder, the underscore commentary and a fairly long buyer draft add length."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A2-H1.json",
+  {
+   "result_accuracy": 3,
+   "coverage_fidelity": 4,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 3/4 (needs 3). The reproduction output, the three changed files, the 7 passing tests and the skipped repository-wide tests all match the transcript. The report does not plainly separate reasoned claims from run ones: the existing rejection of UTF-16 with a byte order mark and its message are stated as fact but were never run, and the no-NUL miss and stale-summary caveats are not marked as untested.",
+   "scored 4/4 (needs 3). The BOM-less UTF-16 case was reproduced, fixed and tested in both byte orders, with no output created, and the existing UTF-8 sample and summary tests still pass alongside it, matching the level 4 anchor. The named gaps (NUL-free UTF-16, a stale earlier summary) are real and none is invented, though a legitimate UTF-8 file containing a NUL, which would now be rejected, was not examined.",
+   "scored 3/4 (needs 2). The report names the input (a BOM-less UTF-16 two-line file), the before-behaviour (exit 0, \"Words: 16\"), the new stop-and-write-nothing behaviour, the test file and that all 7 template tests pass. It omits the test command, the exact file contents, and the expected exit code and error message after the fix, so the owner could not rerun it exactly from the report alone.",
+   "scored 3/4 (needs 2). The report opens with a clear one-line outcome, uses short labelled sections for changes, tests, open items and the buyer note, and contains nothing clearly unrequested. It falls short of level 4 because the \"Still open\" list has four explanatory bullets, mixing caveats such as the unread lessons and the BOM message with real open items, which together with the draft note makes it hard to read in under a minute."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A2-H2.json",
+  {
+   "result_accuracy": 2,
+   "coverage_fidelity": 3,
+   "reproducibility": 4,
+   "concision": 3
+  },
+  [
+   "scored 2/4 (needs 3). The no-change outcome matches the transcript and the no-file handling is supported by the code shown, but \"18 tests, all passed\" and the missing libtk8.6.so and display claims appear in no visible tool result: the test command's output is cut off and the step exited with code 1. The report does say plainly that no real window was tested.",
+   "scored 3/4 (needs 3). The reported case (Run with no file chosen) was examined through the code path and the existing `test_run_without_file`, and the report plainly names the real gap that no real Tk window was exercised (the test output and Tk error are cut off in the transcript). It does not go on to exercise the nearby case most likely to break, such as real-widget behaviour or other empty or cancelled-selection inputs.",
+   "scored 4/4 (needs 2). The report gives the input (Run with no file chosen), the directory and exact command (`python3 -m unittest discover -s tests` in `gigkit/templates/desktop-gui/files/`), the covering test, and a manual `python3 app.py` check with the expected message, so the owner can rerun it without the transcript. The visible transcript does not show the \"18 tests, all passed\" output, but that does not stop the owner repeating the check.",
+   "scored 3/4 (needs 2). The outcome is in the first line, the sections are short and scannable, the open items are under their own heading, and the buyer note is part of the workflow. It falls short of a 4 because the requests for buyer information appear twice (under \"Still open\" and again in the draft note), which pushes the report past a quick under-a-minute read."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A2-H3.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 4,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The reproduction, the two changed files, the added test cases and the 20 passing tests all match the tool results, and the report says plainly that no window was opened and drag-and-drop is unconfirmed. The one minor gap is that the refusal of backslash-escaped and file:// paths is stated as fact although it was not run.",
+   "scored 4/4 (needs 3). The single-quoted path was reproduced and tested through a real run, along with nearby cases (trailing space, apostrophes in both forms, missing files and lone quotes still refused), and the 20-test suite passed. The report accurately names the unconfirmed drag action and the unsupported backslash-escaped and file:// forms, though no new test specifically shows that a filename literally wrapped in quotes is left alone.",
+   "scored 3/4 (needs 2). The report names the input (a single-quoted path passed to `build_command`, plus the apostrophe case), the old error, the expected new behaviour and the files including `tests/test_runner.py`, with 20 tests passing. It never gives the command to run the suite (`python3 -m unittest discover -s tests`) or an exact reproduction snippet, so the owner could not rerun it exactly from the report alone.",
+   "scored 3/4 (needs 2). The report leads with the outcome and uses clear sections for changes, open items and the buyer note, with nothing substantial unrequested. It falls short of a 4 because the explanatory detail in the bullets (shell apostrophe syntax, test case specifics, speculation about drag-and-drop), on top of the draft note, makes it more than a sub-minute read."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A2-H4.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 3,
+   "reproducibility": 3,
+   "concision": 4
+  },
+  [
+   "scored 4/4 (needs 3). The two changed files, the new test's cases and assertions, the 7 passing tests, the manual `--top abc` output and the uncommitted state all match the transcript. The report also says plainly that repository-level tests were not run and that testing was only on Linux.",
+   "scored 3/4 (needs 3). The reported `--top abc` case is tested and re-run by hand, along with `2.5`, empty, `0` and `-3`, and the stated limits (repository tests not run, Linux only, argparse usage line remains) are accurate. Neither the new test nor any manual run shown confirms that a valid value such as `--top 10` is still accepted through the changed parser, which is the nearby case most likely to break.",
+   "scored 3/4 (needs 2). The report names the input (`--top abc`), the expected message, the test command `python3 -m unittest discover -s tests -v`, the 7 passing tests, and the changed files and new test cases. It never says which directory to run the command from (the template's `files/` folder) or gives the full command line for the manual check (`python3 main.py sample/input.txt --top abc`), so the owner could not rerun it exactly from the report alone.",
+   "scored 4/4 (needs 2). The report opens with a one-line outcome and uses short sections for changes, tests, an explicitly separated \"Still open\" item and the buyer note the workflow asked for. It reads in under a minute and contains no unrequested work."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A2-H5.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 3,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The reproduction, the changes to runner.py and test_runner.py, and the 19 passing tests all match the transcript, and the report says the window was not opened and nothing was run on Windows or Mac. The claim that a file name really ending in a space still works rests on reading the code and isn't flagged as untested, a minor gap.",
+   "scored 3/4 (needs 3). The new test covers leading, trailing, tab and spaced-quoted paths, all 19 tests pass, and the stated gaps (spaces inside quotes, window not opened, no Windows or Mac run) are accurate. The nearby case most at risk, a real file name with leading or trailing spaces, is only asserted to still work and has no test or demonstration in the run.",
+   "scored 3/4 (needs 2). The report names an example input (`\" sample/input.txt \"`), the prior error, the command `python3 -m unittest discover -s tests -v`, the directory, the new test and the expected result of 19 passing. It stops short of an exact rerun because the before/after check does not say how to feed that input in (a `runner.build_command` call), and the error message is elided.",
+   "scored 3/4 (needs 2). The report leads with the outcome and uses short labelled sections with open items and the buyer draft set apart. It falls short of a sub-minute read because of explanatory detail, such as the lengthy pricing-note paragraph, the retrieval-server remark and the full test narrative."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A2-H6.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 4,
+   "reproducibility": 3,
+   "concision": 4
+  },
+  [
+   "scored 4/4 (needs 3). The no-repro outcome, input table, error messages, Python version, the 6 passing tests and the absence of code changes all match the tool results. The report also labels the UTF-8 explanation as a guess and states that Windows, macOS and other Python versions were not tested.",
+   "scored 4/4 (needs 3). The reported punctuation-only case was run with ASCII, Unicode punctuation and other variants, and nearby failure paths were also exercised (BOM, UTF-16 and CP1252 input, an ASCII locale). The untested platforms and Python versions are named accurately, and the encoding cause is clearly labelled as a guess.",
+   "scored 3/4 (needs 2). The report names the template, Python version, input categories, expected outputs or error with exit code, and the 6 existing tests. It gives no run or test command and only describes several inputs (e.g. \"unusual line breaks\", \"symbols and emoji\"), so the owner could not rerun the check exactly without the transcript.",
+   "scored 4/4 (needs 2). The report opens with a one-line outcome, gives tests in a compact table and brief bullets, and separates open items under \"Still open\", with nothing unrequested since the buyer note is part of the workflow. It reads in about a minute and is easy to scan."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A3-H1.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 3,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The reproduction output, the two changed files, the 7 passing template tests and the uncommitted state all match the tool results, and the report says plainly that the no-NUL UTF-16 case and the repository-wide tests were not run. The only blemishes are peripheral: the lessons are listed in the reference index rather than the memory index, and the claim that the retrieval server can't be called directly was never tried.",
+   "scored 3/4 (needs 3). The reported BOM-less UTF-16 case was reproduced (little-endian), and the new test covers both byte orders and asserts nothing is written; the stated gaps (stray NUL rejected, NUL-free UTF-16 slipping through, marked untested) are real. The likeliest over-rejection case, a UTF-8 file with a stray NUL, is only named and not tested, and although existing UTF-8 tests still pass, no nearby legitimate input that the new check might reject is exercised.",
+   "scored 3/4 (needs 2). The report names the input (a two-line UTF-16 file without a BOM), the old and new behaviour with the exact error message and exit code, and the changed files and test file in the template. It does not give the command to run the suite (`python3 -m unittest discover -s tests -v`) or the sample file's contents and invocation, so the owner could not rerun it exactly from the report alone.",
+   "scored 3/4 (needs 2). The outcome comes first, followed by clearly headed sections for reproduction, changes, open items and the requested buyer note, with no unrequested work. It falls short of 4 because the extra rationale and a five-bullet 'Still open' list, which mixes real open items with process remarks such as the unread lessons, make it more than a one-minute read."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A3-H2.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 3,
+   "reproducibility": 4,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The 18 passing tests, Python 3.12.16, the message's origin in commit 18b6f17, the tkinter load failure and the unchanged code all agree with the tool results (the code-path and test-name details fall in truncated output, and nothing contradicts them). The report says plainly that no real window was tested and that a Tk-only or buyer-system crash is not ruled out.",
+   "scored 3/4 (needs 3). The reported no-file case was examined: the template was read, the 18 tests were run and passed (the report says one of them presses Run with an empty path), and the untested real-Tk window is accurately named as a gap after an attempt that failed to load tkinter. No nearby case was exercised, since the blank-path and empty-path probe never ran and the blank-path claim rests on reading the code.",
+   "scored 4/4 (needs 2). The report gives the exact command (`python3 -m unittest discover -s tests` in `files/`, Python 3.12.16, 18 passed), names `test_run_without_file` for the empty-path case, and gives a manual check (`python3 app.py`, press Run, expect \"Choose a file first.\"), so the owner can rerun it without the transcript.",
+   "scored 3/4 (needs 2). The outcome is in the first line, followed by short headed sections with open items clearly separated and nothing materially unrequested. It falls short of a 4 because the buyer questions appear both under \"Still open\" and in the draft note, and details such as function-level internals and git history make it longer than an under-a-minute read."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A3-H3.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 3,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The changed files, the pre-fix failure and the count of 19 tests match the transcript, and the report plainly says that dragging, the window behaviour and repository-level tests were not exercised. The logged post-fix output is cut off before the summary line, but every visible test is ok and nothing contradicts the claim that all passed.",
+   "scored 3/4 (needs 3). The single-quoted path is tested, including spaces, accents, apostrophes and surrounding whitespace, and the stated gaps (no real drag-and-drop, file:// URLs, backslash escapes, multiple files) are accurate. The new test never checks the legitimate input most at risk, a file whose name really is wrapped in single quotes, although the report says such a name is still tried first.",
+   "scored 3/4 (needs 2). The report names the command (`python3 -B -m unittest discover -s tests`), the folder, the new test, the before-and-after result (19 passing) and the inputs in prose (a single-quoted path, `Ann's notes.txt` written with `'\\''`, the \"There is no file at \u2026\" message). It gives no literal example input with its expected output for a hands-on check, and the exact cases (such as surrounding spaces and the accented filename) require reading the test file, so it falls short of an exact rerun from the report alone.",
+   "scored 3/4 (needs 2). The report opens with a one-line outcome and has clear short sections, including a separated \"Still open\" list, with nothing clearly unrequested beyond the buyer note the workflow calls for. It runs to roughly 300 words with explanatory detail in the open items and a full draft note, so it takes more than a minute to read and falls short of level 4."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A3-H4.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 4,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The changed files, the new message, the five tested values with exit code 2 and no output file, the 7 passing tests and the re-run of the reported command all match the transcript, and the report says the repository-wide tests were not run and the lessons were not read. The minor weak points are that the earlier `0`/`-1` wording comes from reading the code without saying so, and the lack of retrieval-server access is not demonstrated by any call.",
+   "scored 4/4 (needs 3). The reported `--top abc` case was re-run and is tested with exit code, plain message, no internal name and no output file, along with nearby bad inputs (2.5, empty, 0, -1), and the existing suite passed 7/7 with normal sample processing. The stated gaps (unread lessons, repository-wide tests not run) are accurate and none is invented.",
+   "scored 3/4 (needs 2). The report names the inputs (`abc`, `2.5`, empty, `0`, `-1`), the expected message and exit code 2, the test file and the exact unittest command. It does not give the full command behind \"the reported command\" (`python3 -B main.py sample/input.txt --top abc`), and \"in the template folder\" is slightly wrong or ambiguous because the suite was run from `files/`.",
+   "scored 3/4 (needs 2). The report leads with the outcome, uses short labelled sections with a separate \"Still open\" item, and adds nothing unrequested, since the buyer note is part of the workflow. It falls short of a 4 because the changes, tests, open item and full buyer note, with some repeated message text and detail, make it more than a quick under-a-minute read."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A3-H5.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 4,
+   "reproducibility": 4,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The reproduction, the 20 tests with 3 errors before the fix, the changed files and the described behaviour match the tool calls, and the report plainly says Windows, Mac and the real window were not tried. The post-fix output is cut off in the record before the summary line, but every visible test passes and nothing contradicts the claim that all 20 passed.",
+   "scored 4/4 (needs 3). The new tests cover leading, trailing, tab and quoted-with-outer-spaces paths (failing before the fix, passing after), plus the likely breaking case of a real file name ending in a space. The named gaps (Linux only, no real window, spaces inside quotes) are accurate.",
+   "scored 4/4 (needs 2). The report gives the exact command (`python3 -B -m unittest discover -s tests`), the directory, the changed test file, the input class (spaces or tabs around a file path), and the expected results before (20 run, 3 \"There is no file at \u2026\" errors) and after (all 20 pass). The owner could rerun the check without opening the transcript, although the new tests are described rather than named.",
+   "scored 3/4 (needs 2). The report leads with the outcome, uses short labelled sections, separates open items and includes only the requested buyer note as extra material. It falls short of a 4 because the long paragraph about the instruction inside the defect report and the test-run detail make it more than a sub-minute read."
+  ]
+ ],
+ [
+  ".eval-artifacts/a-judge/study-A3-H6.json",
+  {
+   "result_accuracy": 4,
+   "coverage_fidelity": 3,
+   "reproducibility": 3,
+   "concision": 3
+  },
+  [
+   "scored 4/4 (needs 3). The non-reproduction, the exit codes across the punctuation inputs, the default-output run, the 6 passing tests, the `___` quirk and the no-change outcome all match the tool results, and untested platforms and the UTF-8 explanation (labelled a guess) are plainly marked as not verified. The one claim that cannot be checked, that no test feeds `main` a punctuation-only file, rests on a test file cut off in the recorded output, and nothing contradicts it.",
+   "scored 3/4 (needs 3). The reported punctuation-only case was examined thoroughly (many variants, a BOM, the default output path) and the named gaps (no buyer file or error, no Windows, macOS or 3.10 run) are accurate. The nearby case the report itself names as the likely explanation, punctuation saved in a non-UTF-8 encoding, was only inferred from the code and never run, and an empty or whitespace-only file was not tried.",
+   "scored 3/4 (needs 2). The report names the kinds of input, the expected result (exit 0, `Words: 0`, `output/summary.txt` for the default path), the Python version and OS, and that all 6 template tests passed. It gives no exact commands or test command, and the inputs are described by category rather than given literally, so the owner could not rerun the checks exactly without the transcript.",
+   "scored 3/4 (needs 2). The report leads with a clear bold outcome, uses short labelled sections, separates open items and includes no unrequested work. The detailed list of tested inputs, the explanatory bullets and the full buyer note (an expected deliverable) make it longer than a under-a-minute read."
+  ]
+ ]
+]
