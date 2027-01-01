@@ -17,6 +17,7 @@ MEMORY_VOLUME=$volume "$scratch/scripts/run-agent.sh" orchestrator bash -c \
    python3 eval/test_rubric_suite.py .eval-artifacts/runs/$set_name/$id.json >> .eval-artifacts/runs/$set_name/$id.eval.md" || true
 out=$root/.eval-artifacts/runs/$set_name; mkdir -p "$out"
 cp "$scratch/.eval-artifacts/runs/$set_name/$id".{json,log,prompt.txt,eval.md} "$out/"
+git -C "$scratch" add -N gigkit
 git -C "$scratch" diff -- gigkit > "$out/$id.diff.md"
 docker volume rm -f "$volume" >/dev/null
 echo "== $id"; cat "$out/$id.eval.md"
