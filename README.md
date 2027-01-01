@@ -23,6 +23,9 @@ The first run of `scripts/run-agent.sh` needs a terminal login because the model
 in the Docker volume `claude-auth`, never in the repository. Environment variables: `AGENT_IMAGE`,
 `MEMORY_VOLUME`, `OPEN_NETWORK`, `RUN_TIMEOUT`, `MAX_BUDGET_USD`, `RETRIES`.
 
+Measured cold start on 2027-01-01 (fresh clone, both images with no cache, login already done):
+5 minutes 12 seconds to a passing demo.
+
 `demo.sh` should end with `10/10 deterministic checks passed` (about 2 minutes, about $0.35 at list price). With no argument it works on a scratch
 copy that still has a known, since-fixed defect (it prints the folder). Run your own defect in your
 checkout with `scripts/demo.sh "Template: <id>\nDefect: ... The plan is pre-approved by the owner."`.
