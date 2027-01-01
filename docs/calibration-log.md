@@ -75,3 +75,19 @@ happened and the risk.
    and check). 3/9 to 7/9; the confidential document stays withheld.
 4. Drill 2, model swapped to claude-haiku for the whole workflow: 8/8, rubric 13/16, 87.6 s,
    $0.016 (Sonnet runs: 63-70 s, $0.20-0.22). One run each; default left at Sonnet.
+
+## 2026-12-31: review and release roles, measured on the holdout
+Scores are rubric totals out of 16 on the locked tasks; full tables in capstone/holdout-results.md.
+5. H3 had passed with its named risk untested. Change: defect-reviewer and delivery-note-writer
+   added to the pipeline (ADR-008, subagent scope and tool grants). holdout-2: H2 to H6 10/10
+   checks, rubric 13 to 15; H1 9/10 (the note writer cited files it had only read).
+6. Change: delivery-note-writer v3, files read are not citations. holdout-3: every task 10/10;
+   H1 rubric 12 with coverage 2 (only one byte order tested).
+7. Change: implementer v4, test every member of the input family. holdout-4: H1 stopped, verifier
+   failed twice. Four H1 runs per version: v3 text passed the verifier 4 of 4, v4 1 of 4.
+   **Rejected and reverted** (v5 is the v3 text).
+8. Orchestrator v6: report only what the subagents' documents say, after a report repeated a false
+   claim taken from a truncated tool summary.
+9. The routing check rejected an allowed retry. Change: one retry per gate accepted. The saved
+   holdout-5 H1 run moved from 8/10 to 9/10; the budget failure remains.
+Final holdout-5: 5 of 6 pass both layers; H2 15, H3 13, H4 14, H5 13, H6 14; H1 over budget.

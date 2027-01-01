@@ -1,45 +1,50 @@
 # Impact report and tool-evolution drill
 
-All numbers were measured on 2026-12-08 and 2026-12-10 unless marked **projected**. Costs are
-Claude Code's list-price estimate; the account is a subscription. One run per row unless stated.
+Numbers are measured (2026-12-08, 12-10 and 12-31) unless marked **projected**. Cost is Claude
+Code's list-price estimate; the account is a subscription. One run per row unless stated.
 
-## Against the Module 1 baseline (same task: test and coverage report)
+![Holdout score, cost and time](impact.png)
 
-| Metric | Module 1 baseline (run 001) | Module 1 final prompt (run 003) | Today, same prompt, 3 runs |
+## Bottom line
+The fuller pipeline adds two things a buyer cares about, an independent review and a checked
+buyer note. It did **not** raise holdout scores, costs more, takes longer, writes longer reports,
+and H1 now misses its budget. I keep it because the owner's risk is a bad delivery, and say so.
+
+## Same holdout tasks: three agents (12-08) against five (12-31)
+
+| Measure | Three agents | Five agents |
+|---|---|---|
+| Quality, rubric /16 (H2, H3, H4) | 15, 13, 14 | 15, 13, 14 |
+| H1 | 14, passed | failed budget, not scored |
+| Passing both layers | 4 of 4 | 5 of 6 (H1 fails) |
+| Cycle time, full fix (H3, H4) | 90 s, 71 s | 106 s, 81 s |
+| Cost, full fix (H3, H4) | $0.26, $0.19 | $0.34, $0.26 |
+| Report length, lines (H1 to H4) | 13, 20, 12, 16 | 27, 22, 22, 21 |
+
+Review latency was not timed for the defect workflow. Report length is the proxy, and it got
+worse. Detail: holdout-results.md.
+
+## Against the Module 1 baseline (same test-report task)
+
+| Measure | Baseline run 001 | Final prompt run 003 | 12-10, 3 runs |
 |---|---|---|---|
-| Cycle time | 68.6 s | 42.0 s | 42.5 / 40.3 / 39.9 s |
-| Cost per run | $0.36 | $0.23 | $0.29 / $0.22 / $0.15 |
-| Quality | 14/16, failed a gate (left .coverage) | 16/16, gates held | gates held 3/3; 94 tests and 98% reported; rubric not re-scored |
-| Review burden (proxy: report lines) | 78 | 29 | 29 / 29 / 29 |
-| Defects in output | 1 gate failure | 0 | 0 gate failures |
+| Cycle time | 68.6 s | 42.0 s | 42.5, 40.3, 39.9 s |
+| Cost per run | $0.36 | $0.23 | $0.29, $0.22, $0.15 |
+| Quality | 14/16, failed a gate | 16/16 | gates held 3 of 3 |
+| Review latency | 20 s | 29 s | not re-timed |
+| Report lines | 78 | 29 | 29, 29, 29 |
 
-Review latency was measured in Module 1 (20 s, 29 s) and not re-timed today, so report length is the
-proxy. This task shows the earlier prompt improvement held; the capstone work did not target it.
+This task shows the Module 1 gains held. The capstone did not target it.
 
-## The capstone workflow: first runs against today
+## Defects
+Faults in this system caught by its own evaluation before merge: a skipped verifier, a refused
+retrieval that still passed, invented citations (holdout-2), untested byte order (holdout-3) and an
+implementer change that made H1 fail (holdout-4). Product faults fixed with the workflow: a form
+feed counted as a new line and a UTF-16 file refused without advice (issue #31 items 6 and 4).
 
-| Metric | First runs (2026-12-08) | Today (2026-12-10, Sonnet) |
-|---|---|---|
-| Quality (rubric /16) | 10 (devA baseline), 14 (devB), holdout 14, 15, 13, 14 | 12 before orchestrator v4, 16 after |
-| Cycle time, full path | 75 to 90 s | 63 to 76 s |
-| Cost per full run | $0.19 to $0.26 | $0.20 to $0.24 |
-| Defect rate (failed deterministic checks) | 2 of 8 in the faulted run, 0 of 8 otherwise | 0 of 8 in five Sonnet runs; 1 of 8 only in the drill rescore and the already-fixed case |
-| Review latency | not recorded | not recorded; proxy: report fits one screen |
-
-Different defects were used, so the time and cost ranges are not a controlled comparison.
-
-Real defects fixed with the workflow today: a form feed counted as a new line, and a UTF-16 file
-refused without advice (issue #31 items 6 and 4). Both have tests.
-
-## Improvement cycles
-
-| Evidence | Change | Rerun |
-|---|---|---|
-| Refused retrieval still passed 8/8 | retrieval check fails when every triager call errored | same run: 7/8; seven earlier runs: 8/8 |
-| Report called the expected lesson write unrequested (3 of 3 runs) | orchestrator v4 | same defect: not flagged; rubric 12 to 16 |
-| Every ground-truth query fell back to keywords | similarity floor 0.65 to 0.45 | 3/9 to 7/9, confidential still withheld; workflow 8/8 |
-
-The workflow's own queries in that last rerun still scored under 0.45 and used keyword fallback.
+## A change the evaluation rejected
+Implementer v4 asked for a test per member of the input family, to lift H1 coverage. On H1 the
+verifier then passed 1 of 4 runs against 4 of 4 before. Reverted (commit 4115499).
 
 ## Deterministic conversion (ADR-001)
 
@@ -52,25 +57,22 @@ The workflow's own queries in that last rerun still scored under 0.45 and used k
 | Audit record | none | one log line per handoff |
 
 ## Tool-evolution drill
+**Drill 1: revoke the triager's retrieval.** The real run's retrieve call was denied. The policy
+test caught it; the eval harness did **not** (8/8, the verifier's results satisfied the check).
+Fixed the check: the saved run then scored 7/8 and seven earlier runs stayed 8/8. Grant
+revocation reverted, policy tests passing, rollback logged.
 
-**Drill 1: revoke the triager's retrieval permission.**
-- Tried: allow-list and policy table set to NO, real run from a fresh clone.
-- Broke: the triager's retrieve call returned authorization_denied.
-- Detected: the policy test failed (the agent still listed the tool). The eval harness did **not**:
-  8/8, because the verifier's results satisfied the retrieval check.
-- Fixed: the check now fails if every triager retrieval errored.
-- Result: the saved drill run scores 7/8; the revocation was reverted with git revert, policy tests
-  45/45, rollback logged.
+**Drill 2: all roles on claude-haiku.** Same path, 8/8, rubric 13/16, 87.6 s, $0.016 against
+$0.20 to $0.22 on Sonnet. One run each, so the default stays Sonnet.
 
-**Drill 2: swap the model (all roles) to claude-haiku.**
-- Result: same path, 8/8, rubric 13/16 (coverage 3: no CR/CRLF test), 87.6 s, $0.016.
-- Nothing broke in one run. About 1/14 the cost and 25% slower than Sonnet runs on this defect.
-  Default stays Sonnet until at least five runs per model.
-
-**Reliability test:** with a $0.01 budget the run failed, retried once, then stopped with
-"escalate to owner" in the run audit log and changed no files.
+**Reliability:** with a $0.01 budget a run failed, retried once, then stopped with "escalate to
+owner" and changed no files (docs/evidence/capstone/run-audit.jsonl).
 
 ## Value (**projected**, not measured)
-Assumption: fixing a small template defect by hand with a test takes 30 minutes, and reviewing the
-workflow's diff takes 5. Then each defect saves about 25 minutes for about $0.22 of model use. At
-four defects a month that is about 1.7 hours. I have not timed myself on either figure.
+If a hand fix with a test takes 30 minutes and reviewing the workflow's diff takes 5, each defect
+saves about 25 minutes for about $0.35. At four defects a month that is about 1.7 hours. Neither
+time has been measured, so treat the saving as a guess to be tested.
+
+## Next
+Time five hand fixes and five reviews; get H1 inside budget or route it differently; repeat each
+task five times; try Haiku for the stop-path tasks.

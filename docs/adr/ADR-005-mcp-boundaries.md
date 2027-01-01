@@ -19,5 +19,8 @@ mcp/, eval/red-team-results.md.
 ## Consequences
 More processes to start; every grant is visible in a diff.
 
+## Update 2026-12-31
+The change reviewer added by ADR-008 gets read, search and retrieval at ceiling internal, no writes. The buyer-note writer reads files only through coursetools (ADR-009 removed its built-in read).
+
 ## Open risks
 Declared role is trusted inside an orchestrator run.

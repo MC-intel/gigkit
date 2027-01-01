@@ -6,27 +6,44 @@ arrives. gigkit drafts the scope and price reply, scaffolds the work, checks it 
 failures, and builds the zip the buyer gets. It never sends anything: the owner approves and sends.
 
 ## Agent workflow quick start (under 15 minutes)
-Needs: Linux or macOS, Docker, git, a Claude subscription or API login. No Python packages on the host.
+A report of one template defect goes through five scoped Claude Code subagents (triage, implement,
+test, review, buyer note) in a sandbox, with the owner approving the plan and reading the diff.
+
+**Prerequisites:** Linux or macOS, Docker (daemon running, about 8 GB free), git, and a Claude
+subscription or API login. No Python packages on the host. `scripts/check-prereqs.sh` checks these.
 
     git clone https://github.com/MC-intel/gigkit.git && cd gigkit
+    scripts/check-prereqs.sh
     docker build -t agent-sandbox:gigkit .                        # about 3.5 minutes for both images
     docker build -t agent-sandbox:gigkit-m3 -f docker/Dockerfile.m3 docker
-    OPEN_NETWORK=1 scripts/run-agent.sh orchestrator claude        # once: log in with /login, then exit
+    OPEN_NETWORK=1 scripts/run-agent.sh orchestrator claude        # once: /login, wait 10 s, exit
     scripts/demo.sh                                                # boundaries, one defect run, checks
 
 The first run of `scripts/run-agent.sh` needs a terminal login because the model credential is kept
 in the Docker volume `claude-auth`, never in the repository. Environment variables: `AGENT_IMAGE`,
 `MEMORY_VOLUME`, `OPEN_NETWORK`, `RUN_TIMEOUT`, `MAX_BUDGET_USD`, `RETRIES`.
 
-`demo.sh` should end with `8/8 deterministic checks passed`. With no argument it works on a scratch
+`demo.sh` should end with `10/10 deterministic checks passed` (about 2 minutes, about $0.35 at list price). With no argument it works on a scratch
 copy that still has a known, since-fixed defect (it prints the folder). Run your own defect in your
 checkout with `scripts/demo.sh "Template: <id>\nDefect: ... The plan is pre-approved by the owner."`.
 
 Parallel sessions: use one clone or `git worktree` per session; containers share nothing but the
 login and, for write roles, the memory volume.
 
-Troubleshooting and incidents: [docs/capstone/runbook.md](docs/capstone/runbook.md).
-Design: [docs/capstone/architecture.md](docs/capstone/architecture.md).
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `permission denied ... docker.sock` | add yourself to the `docker` group, then log in again |
+| Login error inside the container | repeat the `OPEN_NETWORK=1 ... claude` step and `/login` |
+| `CONNECT tunnel failed, 403` for a host you need | only the model API is allowed (scripts/egress-proxy.py) |
+| MCP server did not start | read `/tmp/storage.out` or `/tmp/retrieval.out`; rebuild the second image |
+| `run_abandoned` in run-audit.jsonl | budget or timeout: see MAX_BUDGET_USD and RUN_TIMEOUT |
+| Fewer than 10/10 checks | read the FAIL line; do not use the change until you understand it |
+
+More: [runbook](docs/capstone/runbook.md). Design: [architecture](docs/capstone/architecture.md).
+Requirements: [PRD](docs/capstone/prd.md). Results: [holdout](docs/capstone/holdout-results.md),
+[impact](docs/capstone/impact-report.md). Audit examples: [docs/evidence/capstone](docs/evidence/capstone).
 
 ## Usage
 Run from the repo root with `python3 -m gigkit`, or from anywhere with `bin/gigkit`.

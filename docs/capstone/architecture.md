@@ -1,89 +1,84 @@
 # Architecture write-up: gigkit's governed defect workflow
 
-Repository: github.com/MC-intel/gigkit (public since 2026-12-14, so no reviewer access is needed). Written 2026-12-10, updated 2026-12-14.
+Repository: github.com/MC-intel/gigkit (public, so no reviewer access is needed).
+Written 2026-12-10, updated 2026-12-31.
+
+![Architecture](architecture.png)
 
 ## Problem
-gigkit turns a freelance order into a packaged delivery. Its templates are copied into what a buyer
-receives, so a template bug is a refund or a bad review. The workflow takes one reported defect to a
-tested fix that the owner can review in a minute.
+gigkit turns a freelance order into a packaged delivery. Its templates are copied into what a
+buyer receives, so a template bug is a refund or a bad review. The workflow takes one reported
+defect to a tested, reviewed fix that the owner can judge from a short report.
 
 ## Flow
+Owner report, then triager (plan), **owner approves**, implementer (change and test), verifier
+(runs the tests), change reviewer (buyer harm, untested risks), buyer-note writer, ten scripted
+checks and a rubric judge, **owner reads the diff and merges** behind five required CI checks.
+A failed verdict or a "changes" review goes back to the implementer once, then the run stops.
 
-    owner: template id + defect
-          |
-    [defect-orchestrator]  agent, delegates only
-          |
-    [defect-triager]  agent (planner)        reads, searches, retrieves lessons
-          | JSON --> validate_handoff.py (deterministic)
-    <HUMAN: approve plan>
-          |
-    [defect-implementer]  agent              writes template files, stores one lesson
-          | JSON --> validate_handoff.py
-    [defect-verifier]  agent (tester + reviewer of the change)   runs tests, cannot edit
-          | JSON --> validate_handoff.py
-    8 deterministic checks, then rubric judge
-          |
-    <HUMAN: read diff, commit, merge>  --> CI: classifier, policy, eval, advisory review,
-                                           integrity, audit trail
+## Role-to-tool matrix
 
-Run separately, outside the orchestrator: template-reviewer (reviews a whole template),
-template-fixer (owner-steered session), delivery-note-writer (buyer note draft).
-
-## Roles and tools
-
-| Role | Tools | Storage | Retrieval ceiling | Container | Memory volume |
+| Role (course name) | File read / search | File write | Test runner | Lessons: read / write | Agent |
 |---|---|---|---|---|---|
-| orchestrator | Agent | none | none | read-write | yes |
-| triager | read, search, retrieve | none | internal | read-only | no |
-| implementer | read, search, write, write_entry | write only | none | read-write | yes |
-| verifier | read, test runner, retrieve | none | internal | read-only | no |
-| reviewer | Read, Grep, Glob, Bash | none | none | read-only | no |
-| fixer | Read, Grep, Glob, Bash, Write, Edit | none | none | read-write | no |
-| delivery-note-writer | read, retrieve, Skill | none | public | read-only | no |
+| orchestrator | no | no | no | no / no | the five below only |
+| triager (planner) | yes / yes | no | no | internal / no | no |
+| implementer | yes / yes | templates only | no | no / internal | no |
+| verifier (tester) | yes / no | no | yes | internal / no | no |
+| change reviewer | yes / yes | no | no | internal / no | no |
+| buyer-note writer (release) | yes / no | no | no | **public** / no | no |
 
-The container column applies when a role runs on its own through scripts/run-agent.sh. Inside one
-orchestrator run all subagents share the orchestrator's read-write container; there the limits are
-each agent's tools line and the server allow-lists.
+Source of truth: `docs/routing-and-tool-grant-map.json`, each agent's `tools:` line and the server
+allow-lists; `eval/test_policy.py` fails CI when they disagree. No role in this pipeline has a
+shell or web tool. Two roles outside it (template-reviewer, template-fixer) have a shell and run
+only when the owner starts them.
 
 ## Components
-- **Sandbox:** agent-sandbox:gigkit-m3. Knowledge and reference folders mounted read-only. Network:
-  internal Docker network, one proxy that allows HTTPS to *.anthropic.com and *.claude.com only.
-  The model login is a Docker volume; no key is in the repository.
-- **MCP tools:** coursetools (file read/write limited to gigkit/templates/, real test runner),
-  storage (SQLite, classification required, no confidential writes), retrieval (vector with keyword
-  fallback, every result carries source_document and chunk_index for citation).
-- **Memory:** .memory/project (decisions with review dates), .memory/knowledge (binding rules),
-  .memory/reference (lessons). Skills: run-tests, draft-delivery-note.
-- **Coordination:** one orchestrator with fixed phases. Chosen over agents talking to each other
-  because every handoff is then one place to validate and log (ADR-006).
-- **CI/CD:** .github/workflows/ci.yml, six jobs (docs/ci-step-design.md).
+- **Sandbox** (ADR-009): agent-sandbox:gigkit-m3, ordinary user, no capabilities, no new
+  privileges, read-only root file system, login volume unreadable to the agent, knowledge and
+  reference folders read-only. Network: an internal Docker network with one proxy that allows
+  HTTPS to *.anthropic.com and *.claude.com. Proof: `docs/evidence/capstone/sandbox-boundaries.txt`.
+- **MCP servers:** coursetools (file access limited to `gigkit/templates/`, real test runner),
+  storage (SQLite; classification required; confidential writes refused), retrieval (vector search
+  with keyword fallback; each result carries source_document and chunk_index).
+- **Memory:** `.memory/project` (decisions with review dates), `.memory/knowledge` (binding rules),
+  `.memory/reference` (lessons, one of them confidential). Skills: run-tests, draft-delivery-note.
+- **Coordination:** one orchestrator with fixed phases, so each handoff is one place to validate
+  and log (ADR-006).
+- **CI/CD:** `.github/workflows/ci.yml` (docs/ci-step-design.md).
 
 ## Right tool for each step
 
-| Step | Who | Why |
+| Step | Who | Why not the others |
 |---|---|---|
 | Report a defect | human | only a person knows what the buyer saw |
-| Triage and plan | agent | reading unfamiliar code and judging if the report is true |
-| Handoff format and gates | deterministic | fixed rules (ADR-001) |
+| Triage and plan | agent | needs reading unfamiliar code and judging whether the report is true |
 | Approve the plan | human | cheapest point to stop a wrong fix |
 | Implement | agent | open-ended code change |
-| Run tests and count | agent today | weak conversion candidate (ADR-002, proposed) |
-| Judge that the test proves the fix | agent | judgment |
-| Policy, workflow integrity, audit record | deterministic | invariants must not depend on a model |
-| Commit and merge | human | accountable and hard to reverse for buyers |
+| Handoff format and gates | code | fixed rules (ADR-001: 18/18 both ways, 1.53 s to 0.022 s) |
+| Run tests and count | agent | conversion rejected: counts matched in 35 saved runs (ADR-002) |
+| Review buyer harm | agent | judgment; a script cannot see it (ADR-008) |
+| Path, grant, budget, citation, leak checks | code | invariants must not depend on a model |
+| Commit, merge, send | human | accountable and hard to reverse with a buyer |
 
-Rule for a new step: convert to code only if the rules are stable, repeatable, fully specifiable and
-run often; give anything irreversible or buyer-facing to a human.
+Rule for a new step: use code if the rules are stable, fully specifiable and run often; give
+anything irreversible or buyer-facing to a person.
 
 ## Data flow and audit
-Defect text goes to the model. Lessons come back through retrieval, capped by role. Logged: storage
-writes and denials, retrieval denials and withheld documents (logs/*.jsonl), handoff checks
-(.lessons-data/handoff-checks.jsonl), each run's attempts, retries and tool calls
-(run-audit.jsonl), CI results (audit-trail artifact, 90 days).
+Defect text goes to the model. Lessons return through retrieval, capped by role. Logged: storage
+writes and denials, retrieval denials and withheld documents, handoff checks, and per run the
+start with approval mode, every tool call, attempts, retries and the final result. A real
+example of failure, retry, approval, withheld document and rollback is in
+`docs/evidence/capstone/`.
+
+## In a real deployment
+This runs on the owner's machine with invented data. With real buyer reports I would strip buyer
+details before they reach the model, move the logs somewhere the agent cannot write, use separate
+credentials per role, and collect many more runs before trusting the averages.
 
 ## Known limits
-- Branch protection on main (since 2026-12-14, repo now public) requires Change Classifier, Policy Test Suite, Evaluation Harness, Pipeline Integrity Check and Audit Trail, with enforce_admins on. Tested on throwaway PRs #54 (failing integrity check) and #55 (no checks reported): `gh pr merge` refused both ("base branch policy prohibits the merge"); evidence in docs/evidence/4.2/ and docs/ci-step-design.md. Not covered: someone editing the protection setting itself (a periodic comparison would catch it).
-- Inside one orchestrator run the servers trust the role the caller declares.
-- CI replays saved runs; it cannot score new model behaviour.
-- The proxy limits destinations, not what is sent to the model provider.
-- One run per configuration: variance is not measured.
+- Inside one orchestrator run all subagents share its container, and the servers trust the role
+  the caller declares. The real boundary there is each agent's `tools:` line.
+- The agent process holds a copy of the model token; only the proxy limits where it can go.
+- Worker and judge are the same model family. CI replays saved runs and cannot score new behaviour.
+- The H1 holdout task still fails its time and cost budget (holdout-results.md).
+- Branch protection itself is not watched: someone who can edit the setting can remove it.
