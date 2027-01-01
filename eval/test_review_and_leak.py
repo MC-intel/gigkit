@@ -39,6 +39,8 @@ def test_one_retry_per_gate_is_a_valid_path():
     allowed = d.allowed_paths(FULL)
     assert FULL[:3] + again + FULL[3:] in allowed
     assert FULL[:4] + again + FULL[3:] in allowed
+    assert FULL[:4] + again + again + FULL[3:] in allowed  # holdout-5 H1
+    assert FULL[:3] + again + again + FULL[3:] not in allowed  # two test retries
     assert FULL[:3] + FULL[4:] not in allowed          # review skipped
     assert FULL[:2] + FULL[3:] not in allowed          # test skipped
 

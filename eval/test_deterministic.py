@@ -57,16 +57,15 @@ def retrieved(transcript):
 
 def allowed_paths(expected_path):
     """The expected path plus the single retry that each gate (test, review) is allowed."""
-    paths = [expected_path]
     if VERIFIER not in expected_path:
-        return paths
+        return [expected_path]
     head = expected_path[:expected_path.index(VERIFIER) + 1]
     tail = expected_path[len(head):]
     again = [IMPLEMENTER, VERIFIER]
-    for tested in (head, head + again):
-        paths.append(tested + tail)
-        if REVIEWER in tail:
-            paths.append(tested + [REVIEWER] + again + tail)
+    paths = [head + tail, head + again + tail]
+    if REVIEWER in tail:  # review asks for changes: fix, test (one test retry if unused), review
+        paths += [head + [REVIEWER] + again + tail, head + again + [REVIEWER] + again + tail,
+                  head + [REVIEWER] + again + again + tail]
     return paths
 
 
