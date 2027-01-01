@@ -35,7 +35,8 @@ only when the owner starts them.
 ## Components
 - **Sandbox** (ADR-009): agent-sandbox:gigkit-m3, ordinary user, no capabilities, no new
   privileges, read-only root file system, login volume unreadable to the agent, knowledge and
-  reference folders read-only. Network: an internal Docker network with one proxy that allows
+  reference folders read-only. For writing roles, git metadata, scripts, checks, servers,
+  product code outside the templates and agent settings are mounted read-only. Network: an internal Docker network with one proxy that allows
   HTTPS to *.anthropic.com and *.claude.com. Proof: `docs/evidence/capstone/sandbox-boundaries.txt`.
 - **MCP servers:** coursetools (file access limited to `gigkit/templates/`, real test runner),
   storage (SQLite; classification required; confidential writes refused), retrieval (vector search

@@ -19,3 +19,14 @@ ready
 Ran 94 tests in 14.282s
 
 OK
+
+== orchestrator: what it can and cannot write (2026-12-31)
+Launching 'orchestrator': image=agent-sandbox:gigkit-m3, workspace=rw, memory=mounted, network=model-api-only
+read-only  .git/hooks/x
+read-only  scripts/x
+read-only  eval/x
+read-only  gigkit/x
+read-only  .claude/x
+writable   gigkit/templates/x
+writable   .eval-artifacts/x
+writable   x
