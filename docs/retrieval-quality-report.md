@@ -41,3 +41,5 @@ confidential document absent).
 
 I did not lower it further to catch Q4: that would be tuning to the answer key. The corpus is only
 8 documents, so these numbers are weak evidence.
+
+Re-run 2026-12-31 after rewording the root-ignores-chmod lesson: still 7/9 (Q4, Q9 by keyword only).

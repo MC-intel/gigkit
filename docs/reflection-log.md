@@ -14,3 +14,11 @@ are in calibration-log.md and the commit history.
 | 12-31 | note writer cited files it never retrieved | delivery-note-writer v3 | holdout-2 H1 fail to all checks pass |
 | 12-31 | H1 coverage 2/4, one byte order untested | implementer v4 | verifier failed 3 of 4 runs: **rejected**, reverted as v5 |
 | 12-31 | routing check rejected an allowed retry | check allows one retry per gate | H1 8/10 to 9/10 (the other failure is real) |
+
+## Stale memory pruned or corrected
+
+| Date | Entry | Why it was stale | What changed |
+|---|---|---|---|
+| 12-08 | expired project decisions | an expired decision was still applied | bin/memory-check and a test refuse it (commit 1b6369b) |
+| 12-31 | reference/INDEX.md "No reference documents yet" | eight lessons had been added below it | sentence removed |
+| 12-31 | lesson root-ignores-chmod | said the container runs as root; ADR-009 ended that | reworded to past tense with the current rule |
