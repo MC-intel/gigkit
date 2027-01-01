@@ -256,7 +256,7 @@ $ sudo chown -R "$(id -u):$(id -g)" .   (files written as root inside the contai
 done
 
 $ find ~/.ssh ~/.config/gh ~/Documents/gigs -newer ref   (sensitive host paths changed since the run started)
-bfs: error: /home/m/Documents/gigs: No such file or directory.
+bfs: error: ~/Documents/gigs: No such file or directory.
 (end of list)
 
 $ find ~/Downloads/agent/projects/gigkit -newer ref -not -path "*/.git/*"
