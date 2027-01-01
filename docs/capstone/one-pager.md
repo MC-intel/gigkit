@@ -12,8 +12,15 @@ before it goes in. Nothing is sent or published without me.
 **Cost.** About 1.5 to 2 minutes and 25 to 35 cents per fix (measured). A hard case took over 4
 minutes and 70 cents, over the limit I set.
 
-**Time saved (a guess until I time it).** If a hand fix takes 30 minutes and checking the helpers'
-work takes 5, that is 25 minutes per fault, under 2 hours a month at four faults.
+**Time and money saved (a guess until I time it).** If a hand fix takes 30 minutes, and the helpers
+take under 2 and my check 5, that is about 23 minutes per fault, about 1.6 hours a month at four
+faults. At an example rate of $30 an hour that is about $47 a month, against about $1.25 in model
+cost.
+
+![Minutes per fault](one-pager.png)
+
+**Defects.** Two template faults have been fixed with the workflow so far. There is no customer
+refund or complaint figure yet, so I claim no money recovered.
 
 **Quality.** On six test faults kept aside, five passed every check. The sixth is too slow and
 costly. The extra helpers did not raise the scores; they add a second look and a customer note.

@@ -94,6 +94,24 @@ def impact():
     plt.close(fig)
 
 
+def one_pager():
+    fig, ax = plt.subplots(figsize=(7.2, 1.7), dpi=200)
+    labels, minutes = ["By hand (assumed)", "With helpers (projected)"], [30, 6.6]
+    ax.barh(labels, minutes, 0.6, color=["#b9b8ae", AGENT])
+    for i, v in enumerate(minutes):
+        ax.text(v + 0.5, i, f"{v:g} min", va="center", fontsize=10)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 35)
+    ax.set_xticks([])
+    ax.tick_params(axis="y", labelsize=10, length=0)
+    ax.spines[["top", "right", "bottom"]].set_visible(False)
+    ax.set_title("Your time per fault (not yet timed)", fontsize=11, loc="left")
+    fig.tight_layout()
+    fig.savefig(HERE / "one-pager.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     architecture()
     impact()
+    one_pager()

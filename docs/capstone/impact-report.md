@@ -70,8 +70,8 @@ owner" and changed no files (docs/evidence/capstone/run-audit.jsonl).
 
 ## Value (**projected**, not measured)
 If a hand fix with a test takes 30 minutes and reviewing the workflow's diff takes 5, each defect
-saves about 25 minutes for about $0.35. At four defects a month that is about 1.7 hours. Neither
-time has been measured, so treat the saving as a guess to be tested.
+saves about 23 minutes (30, less 5 of review and 1.6 of run) for about $0.35. At four defects a
+month that is about 1.6 hours. Neither time has been measured, so treat the saving as a guess to be tested.
 
 ## Next
 Time five hand fixes and five reviews; get H1 inside budget or route it differently; repeat each
